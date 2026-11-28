@@ -267,6 +267,8 @@ Markdown-style checkboxes inside a task's description, with a matching progress 
 
 `checkboxProgress()` / `CHECKBOX_LINE` in `client/src/lib/utils.ts` parse the description text; `TaskPanel.tsx`'s read-only view renders checkbox lines as live inputs (edit mode shows raw markdown); `TaskRow.tsx` shows a right-edge `--accent` fill bar proportional to checked/total.
 
+Recurring tasks start each occurrence with a clean checklist: `_replace_with_next_occurrence` (on both complete and skip) runs the description through `reset_checkboxes` in `server/services/utils.py`, which rewrites `- [x]`/`- [X]` lines to `- [ ]` (same pattern as `CHECKBOX_LINE`) and leaves all other text alone.
+
 - [X] Manual: add `- [ ] ...` lines to a description, confirm they render as checkboxes only outside edit mode; click to check/uncheck and confirm the state persists after a refresh; confirm the row's right-edge progress bar fills correctly and stays clipped to the row's corners at 0%, partial, and 100% completion.
 
 ##### Milestone 13 — Accent Color Picker
@@ -337,6 +339,7 @@ Exposes Taskman to the user's AI agents as a custom MCP connector (e.g. claude.a
 
 ##### Future
 
+- When we skip or complete a recurring task, uncheck checkboxes
 - Native calendar (or at least a visual wrapper)
 - Daysheet analytics - skip days with no daysheet entry
 - Turn a task description into an actionable checklist (AI)

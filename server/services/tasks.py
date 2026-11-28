@@ -11,6 +11,7 @@ from server.services.utils import (
     require_list,
     require_name,
     require_task_by_id,
+    reset_checkboxes,
     service,
     today_in_timezone,
     utc_now,
@@ -211,7 +212,7 @@ def _replace_with_next_occurrence(data, task, today: str):
         "listId": task["listId"],
         "due": add_days_to_date(base_due, recur_interval_days),
         "doneAt": None,
-        "description": task.get("description", ""),
+        "description": reset_checkboxes(task.get("description", "")),
         "flagged": False,
         "recurIntervalDays": recur_interval_days,
     })

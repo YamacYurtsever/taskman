@@ -23,6 +23,15 @@ def service(fn):
     return wrapper
 
 
+# Mirrors CHECKBOX_LINE in client/src/lib/markdown.tsx.
+_CHECKED_BOX_RE = re.compile(r"^(\s*-\s\[)[xX](\]\s.*)$", re.MULTILINE)
+
+
+def reset_checkboxes(text: str) -> str:
+    """Uncheck every `- [x]` checklist line, leaving all other text untouched."""
+    return _CHECKED_BOX_RE.sub(r"\1 \2", text or "")
+
+
 def require_name(value, field="name"):
     value = (value or "").strip()
     if not value:

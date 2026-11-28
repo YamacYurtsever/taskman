@@ -608,6 +608,26 @@ class TaskSkipTest(unittest.TestCase):
         self.assertIsNone(spawned["doneAt"])
         self.assertEqual(spawned["recurIntervalDays"], 7)
 
+    def test_done_task_unchecks_checklist_in_next_occurrence(self):
+        description = "Intro\n- [x] one\n  - [X] nested\n- [ ] two\nnot - [x] a box"
+        task = task_record(id="task-1", name="Task A", list_id="list-1", description=description, recur_interval_days=7)
+
+        with saved_db(make_db(task)) as saved:
+            assert_ok(done_task("task-1"))
+
+        self.assertEqual(
+            saved["tasks"][0]["description"],
+            "Intro\n- [ ] one\n  - [ ] nested\n- [ ] two\nnot - [x] a box",
+        )
+
+    def test_skip_task_unchecks_checklist_in_next_occurrence(self):
+        task = task_record(id="task-1", name="Task A", list_id="list-1", description="- [x] one", recur_interval_days=7)
+
+        with saved_db(make_db(task)) as saved:
+            assert_ok(skip_task("task-1"))
+
+        self.assertEqual(saved["tasks"][0]["description"], "- [ ] one")
+
     def test_skip_task_does_not_log_daysheet_entry(self):
         task = task_record(id="task-1", name="Task A", list_id="list-1", recur_interval_days=7)
 
