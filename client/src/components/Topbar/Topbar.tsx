@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { TaskFilter } from '../../lib/types';
 import { AccentPicker } from './AccentPicker';
 import { InfoButton } from './InfoButton';
+import { McpButton } from './McpButton';
 import { MenuIcon, SignOutIcon } from '../icons';
 import { NextEventPill } from './NextEventPill';
 import { SettingsMenu } from './SettingsMenu';
@@ -19,6 +20,7 @@ type TopbarProps = {
   accentColor?: string | null;
   onAccentColorChange?: (color: string | null) => void;
   onInfoClick?: () => void;
+  onMcpClick?: () => void;
   onOpenDayCalendar?: (date: string) => void;
 };
 
@@ -36,6 +38,7 @@ const Topbar = ({
   accentColor,
   onAccentColorChange,
   onInfoClick,
+  onMcpClick,
   onOpenDayCalendar,
 }: TopbarProps) => {
   const { pathname } = useLocation();
@@ -76,6 +79,7 @@ const Topbar = ({
 
       <SettingsMenu>
         {onInfoClick && <InfoButton onClick={onInfoClick} />}
+        {onMcpClick && <McpButton onClick={onMcpClick} />}
         <SoundToggle />
         <ThemeToggle />
         {onAccentColorChange && (

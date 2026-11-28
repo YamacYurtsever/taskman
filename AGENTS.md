@@ -39,9 +39,12 @@ Frontend changes should leave both lint and build passing.
 taskman/
   server/               Flask app and all backend logic
     api.py              App factory, response helpers, and all routes
+    mcp_routes.py       MCP connector blueprint: /mcp, OAuth 2.1 server, connection management
     __init__.py         Re-exports create_app from api.py
     services/           Business logic called by routes
       daysheet.py       Log and continue entry operations
+      mcp_oauth.py      MCP OAuth store (clients, codes, hashed tokens)
+      mcp_tools.py      MCP tool registry, scope enforcement, JSON-RPC dispatch
       tasks.py          Task CRUD operations
       utils.py          Service decorator, errors, date helpers, find/require helpers, DB mutations
     db.py               JSON persistence (~/.taskman/users/<email>/db.json)
@@ -51,6 +54,7 @@ taskman/
       test_api.py       Flask route tests
       test_auth.py      Auth, login, OAuth, and config route tests
       test_daysheet.py  Daysheet service tests
+      test_mcp.py       MCP OAuth flow, scope enforcement, and tool tests
       test_tasks.py     Task service tests
       test_utils.py     Utility function tests
       utils.py          Shared test fixtures and DB patching helpers
@@ -311,6 +315,25 @@ Candidates more than `MAX_DAYS_AWAY` (6) days out are dropped entirely during co
 - [X] Overlap detection: `hasOverlap` flag on the fetched event, surfaced as a second calendar icon offset behind the first (no event details exposed, just presence)
 - [X] Manual: confirm the pill shows the exact time while the event is over an hour away, switches to a live-updating countdown once under an hour, updates after the current event passes, and degrades gracefully with no upcoming events or no calendar access
 - [X] Click-to-expand: clicking the pill opens a `Panel` with a day-view Google Calendar iframe (reusing the existing embed approach from `CalendarView`, just a day-scoped view) rather than building a separate day-events list from the Calendar API
+
+##### Milestone 16 — MCP Server
+
+Exposes Taskman to the user's AI agents as a custom MCP connector (e.g. claude.ai custom connectors), so an agent can read and manage tasks on the user's behalf. Mounted inside the existing Flask app at `/mcp` (same process, domain, gunicorn/nginx deploy — no new service), calling the functions in `server/services/` and `server/db.py` directly rather than going over HTTP, so validation, timezone logic, and per-user scoping stay in one place.
+
+**Auth:** MCP OAuth 2.1 (authorization-code + PKCE, dynamic client registration, protected-resource/authorization-server metadata discovery). The authorization step reuses the existing Google login (Milestone 5) to identify the user, then issues an access/refresh token pair bound to that user's email; the MCP endpoint resolves the token to the same `~/.taskman/users/<email>/` scope as session-backed requests. `/mcp` and the OAuth discovery/token endpoints are exempt from the session-cookie `require_auth` and use bearer-token auth instead. Tokens are stored server-side (hashed) per user and revocable.
+
+**Permissions:** the consent screen lets the user grant `read` only, `read` + `write`, or `read` + `write` + `delete`. Scopes are cumulative-opt-in (`delete` requires `write`), and read-only is a fully supported configuration, not a degraded one. Scopes are enforced server-side on every tool call: tools outside the granted scopes are not just hidden from the token, they are rejected if invoked.
+
+**Tools (initial set):** `read` scope — list lists/groups, list tasks (filter by list/group/due range/flagged/done), get a task (incl. description), get daysheet for a date. `write` scope — add task, edit task, mark done, skip (recurring), flag, set description, log daysheet entry, continue task. `delete` scope — delete task, delete list, delete group, delete daysheet entry; kept in its own scope so write access never implies destructive access.
+
+**Implementation:** `server/mcp_routes.py` is a Flask blueprint registered by `create_app` (the official `mcp` SDK is ASGI-only, so the small stateless streamable-HTTP JSON-RPC surface — `initialize`, `ping`, `tools/list`, `tools/call`, notifications, batches — is hand-rolled; `GET /mcp` returns 405 since there is no SSE stream). It serves `/mcp`, discovery (`/.well-known/oauth-protected-resource[/mcp]`, `/.well-known/oauth-authorization-server`), `/oauth/register`, `/oauth/authorize` (GET consent page / POST decision, CSRF-protected, unauthenticated users are bounced through the existing Google login and returned to the same authorize URL), `/oauth/token` (authorization_code with mandatory S256 PKCE, and rotating refresh_token), `/oauth/revoke`, plus session-authenticated `GET /api/mcp/connections` and `POST /api/mcp/revoke`. Bearer-token endpoints send permissive CORS headers; session endpoints do not. `server/services/mcp_oauth.py` is the file-backed store (`~/.taskman/mcp_oauth.json`, flock-guarded, mode 0600): clients, single-use 10-minute codes, and token records keyed to the user's email — codes and tokens are stored only as SHA-256 hashes (access 1h, refresh 30d). Redirect URIs must be `https`, loopback `http`, or a custom scheme, and must match the registered value exactly; an invalid `client_id`/`redirect_uri` renders an error page instead of redirecting. `server/services/mcp_tools.py` holds the tool registry (each tool declares its scope) and dispatch: `tools/list` advertises only granted tools, and `tools/call` re-checks scope so an out-of-scope call returns an `isError` result without touching data. Tools: `list_lists`, `list_tasks`, `get_task`, `get_daysheet` (read); `add_task`, `edit_task`, `complete_task`, `skip_task`, `flag_task`, `set_task_description`, `log_entry`, `continue_task` (write); `delete_task`, `delete_list`, `delete_group`, `delete_daysheet_entry` (delete). Frontend: a plug-icon `McpButton` in the settings menu opens `McpPanel.tsx` (a fourth `SidePanel` variant in `App.tsx`) listing connected agents with a Revoke button.
+
+- [x] MCP endpoint mounted at `/mcp` in the Flask app (streamable HTTP transport) with a tool registry that maps to service functions
+- [x] OAuth 2.1 server: discovery metadata, dynamic client registration, authorize (Google login + scope consent), token + refresh, revocation
+- [x] Scope enforcement (`read` / `write` / `delete`) on every tool call, with per-user token storage
+- [x] Read, write, and delete tools implemented over existing services, with unit tests for auth, scope enforcement, and each tool
+- [x] Settings UI to view/revoke connected agents
+- [ ] Manual: add Taskman as a custom connector in claude.ai, complete the OAuth flow granting read only and confirm write and delete tools are refused; re-grant with write and confirm add/done/log work and appear in the web UI but delete is refused; re-grant with delete and confirm deletes work; revoke and confirm the agent loses access
 
 ##### Future
 

@@ -14,6 +14,7 @@ USERS_PATH = TASKMAN_DIR / "users"
 CONFIG_PATH = TASKMAN_DIR / "config.json"
 DB_PATH = TASKMAN_DIR / "db.json"
 SESSIONS_PATH = TASKMAN_DIR / "sessions"
+MCP_OAUTH_PATH = TASKMAN_DIR / "mcp_oauth.json"
 
 
 # ─────────────────────────── Defaults ───────────────────────────

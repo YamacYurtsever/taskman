@@ -1,0 +1,55 @@
+.title {
+  margin-right: auto;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.content {
+  composes: contentBox from './Panel.module.css';
+  border: var(--border-w) solid transparent;
+}
+
+.intro {
+  margin: 0 0 var(--sp-md);
+  color: var(--text-2);
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: var(--sp);
+  padding: var(--sp) 0;
+  border-top: var(--border-w) solid var(--border);
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.revoke {
+  padding: var(--sp-sm) var(--sp);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: color var(--animation-d-sm), background var(--animation-d-sm);
+}
+
+.revoke:hover {
+  color: var(--red);
+  background: var(--red-bg);
+}

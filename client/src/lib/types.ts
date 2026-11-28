@@ -71,6 +71,13 @@ type AuthStatusResponse = {
   authenticated: boolean;
 };
 
+type McpConnection = {
+  id: string;
+  clientName: string;
+  scopes: string[];
+  createdAt: string;
+};
+
 type NextEvent = {
   title: string;
   startIso: string;
@@ -100,4 +107,5 @@ export type {
   AuthStatusResponse,
   NextEvent,
   NextEventResponse,
+  McpConnection,
 };

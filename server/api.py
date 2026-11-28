@@ -11,7 +11,7 @@ from cachelib.file import FileSystemCache
 from flask import Flask, jsonify, redirect, request, send_from_directory, session
 from flask_session import Session
 
-from server import config, db
+from server import config, db, mcp_routes
 from server.constants import DATE_FORMAT, SESSIONS_PATH, DaysheetEntryType
 
 DIST_DIR = Path(__file__).resolve().parent.parent / "client" / "dist"
@@ -91,6 +91,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     Session(app)
+    app.register_blueprint(mcp_routes.bp)
 
     # ─────────────────────────── Auth ───────────────────────────
 

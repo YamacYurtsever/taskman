@@ -152,6 +152,14 @@ const InfoIcon = (props: IconProps) => (
   </Icon>
 );
 
+const PlugIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 2v3M10 2v3" />
+    <path d="M4 5h8v3a4 4 0 0 1-8 0V5z" />
+    <path d="M8 12v2.5" />
+  </Icon>
+);
+
 const CalendarIcon = (props: IconProps) => (
   <Icon {...props}>
     <rect x="2" y="3" width="12" height="11" rx="1.5" />
@@ -202,4 +210,5 @@ export {
   SignOutIcon,
   GoogleLogoIcon,
   CalendarIcon,
+  PlugIcon,
 };

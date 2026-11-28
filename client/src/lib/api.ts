@@ -3,6 +3,7 @@ import type {
   AuthStatusResponse,
   ConfigResponse,
   DaysheetResponse,
+  McpConnection,
   NextEventResponse,
   StateResponse,
 } from './types';
@@ -18,6 +19,8 @@ const API = {
   state: '/api/state',
   daysheet: '/api/daysheet',
   nextEvent: '/api/next-event',
+  mcpConnections: '/api/mcp/connections',
+  mcpRevoke: '/api/mcp/revoke',
 
   add: '/api/add',
   addSeries: '/api/add-series',
@@ -98,6 +101,8 @@ const api = {
   daysheet: (date: string) =>
     request<DaysheetResponse>('GET', `${API.daysheet}?date=${encodeURIComponent(date)}`),
   nextEvent: () => request<NextEventResponse>('GET', API.nextEvent),
+  mcpConnections: () => request<{ connections: McpConnection[] }>('GET', API.mcpConnections),
+  mcpRevoke: (id: string) => request<ApiResult>('POST', API.mcpRevoke, { id }),
   post: (path: string, body: unknown) => request<ApiResult>('POST', path, body),
 };
 
