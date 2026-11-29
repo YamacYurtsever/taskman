@@ -23,7 +23,7 @@ import { useAppData } from './hooks/useAppData';
 import { useIsMobile } from './hooks/useIsMobile';
 import { useIsNarrow } from './hooks/useIsNarrow';
 import { api, setUnauthorizedHandler } from './lib/api';
-import { applyAccent } from './lib/theme';
+import { applyAccent, applyDueColors } from './lib/theme';
 import type { StateResponse, Task, TaskFilter } from './lib/types';
 import { cx, MSG } from './lib/utils';
 import { CalendarView } from './views/CalendarView';
@@ -119,6 +119,9 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     calendarUrl,
     accentColor,
     setAccentColor,
+    pastColor,
+    todayColor,
+    setDueColor,
     aiEnabled,
     loading,
     act,
@@ -133,6 +136,10 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   useEffect(() => {
     applyAccent(accentColor);
   }, [accentColor]);
+
+  useEffect(() => {
+    applyDueColors({ past: pastColor, today: todayColor });
+  }, [pastColor, todayColor]);
 
   const handlePanelResize = useCallback((size: PanelSize) => {
     setPanelSize(size);
@@ -332,8 +339,6 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                       <SettingsPanelHeader
                         view={settingsView}
                         onSelectView={setSettingsView}
-                        accentColor={accentColor}
-                        onAccentColorChange={setAccentColor}
                         onLogout={handleLogout}
                       />
                     )
@@ -356,7 +361,15 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               }
             >
               {showingSettings
-                ? <SettingsPanelBody view={settingsView} />
+                ? (
+                    <SettingsPanelBody
+                      view={settingsView}
+                      colors={{ accent: accentColor, past: pastColor, today: todayColor }}
+                      onAccentChange={setAccentColor}
+                      onPastChange={color => setDueColor('past', color)}
+                      onTodayChange={color => setDueColor('today', color)}
+                    />
+                  )
                 : showingDayCalendar
                   ? <DayCalendarPanelBody calendarUrl={calendarUrl} date={displayedDayCalendarDate!} />
                   : (displayedTask && <TaskPanelBody task={displayedTask} act={act} />)}

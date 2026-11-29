@@ -1,9 +1,9 @@
 .due-overdue {
-  color: var(--red);
+  color: var(--due-past);
 }
 
 .due-today {
-  color: var(--pink);
+  color: var(--due-today);
 }
 
 .due-upcoming {

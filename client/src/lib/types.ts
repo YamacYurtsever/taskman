@@ -34,6 +34,8 @@ type ConfigResponse = {
   calendarUrl: string;
   calendarTimezone: string;
   accentColor: string | null;
+  pastColor: string | null;
+  todayColor: string | null;
   calendarAuthValid: boolean;
   aiEnabled: boolean;
 };

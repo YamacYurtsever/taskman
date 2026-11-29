@@ -43,9 +43,9 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
   // hovers so they all match the due label.
   const dueColorVar =
     dueInfo?.cls === 'due-overdue'
-      ? '--red'
+      ? '--due-past'
       : dueInfo?.cls === 'due-today'
-        ? '--pink'
+        ? '--due-today'
         : dueInfo?.cls === 'due-upcoming'
           ? '--accent'
           : null;

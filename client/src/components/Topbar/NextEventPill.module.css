@@ -35,7 +35,7 @@
 }
 
 .pill svg.iconActive {
-  color: var(--pink);
+  color: var(--due-today);
 }
 
 .icon {
@@ -79,7 +79,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--fs-xs);
-  color: var(--pink);
+  color: var(--due-today);
 }
 
 @media (max-width: 1200px) {

@@ -122,6 +122,54 @@ class ApiTest(unittest.TestCase):
         self.assert_ok(res)
         self.assertEqual(saved["accentColor"], "#5b6cff")
 
+    def test_get_config_returns_due_colors(self):
+        cfg = {"calendarTimezone": "UTC", "pastColor": "#aa0000", "todayColor": "#00aa00"}
+
+        with patch("server.config.load", return_value=cfg):
+            body = self.client.get("/api/config").get_json()
+
+        self.assertEqual(body["pastColor"], "#aa0000")
+        self.assertEqual(body["todayColor"], "#00aa00")
+
+    def test_get_config_treats_missing_due_colors_as_none(self):
+        with patch("server.config.load", return_value={"calendarTimezone": "UTC"}):
+            body = self.client.get("/api/config").get_json()
+
+        self.assertIsNone(body["pastColor"])
+        self.assertIsNone(body["todayColor"])
+
+    def test_set_due_color_updates_the_right_key(self):
+        for which, key, other in (("past", "pastColor", "todayColor"), ("today", "todayColor", "pastColor")):
+            cfg = {"pastColor": None, "todayColor": None}
+
+            with saved_config(cfg) as saved:
+                res = self.post("/api/config/due-color", {"which": which, "color": "#AABBCC"})
+
+            self.assert_ok(res)
+            self.assertEqual(saved[key], "#aabbcc")
+            self.assertIsNone(saved[other])
+
+    def test_set_due_color_clears_when_null(self):
+        cfg = {"pastColor": "#aa0000", "todayColor": None}
+
+        with saved_config(cfg) as saved:
+            res = self.post("/api/config/due-color", {"which": "past", "color": None})
+
+        self.assert_ok(res)
+        self.assertIsNone(saved["pastColor"])
+
+    def test_set_due_color_rejects_bad_input(self):
+        for body, message in (
+            ({"which": "future", "color": "#aabbcc"}, "which must be"),
+            ({"color": "#aabbcc"}, "which must be"),
+            ({"which": "past", "color": "red"}, "invalid color"),
+        ):
+            with saved_config({"pastColor": None}) as saved:
+                res = self.post("/api/config/due-color", body)
+
+            self.assert_error(res, message)
+            self.assertEqual(saved, {})
+
     def test_set_accent_color_rejects_invalid_hex(self):
         cfg = {"accentColor": None}
 

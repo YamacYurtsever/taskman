@@ -11,6 +11,14 @@
   --pink:         oklch(0.6091 0.1752 326.69);
   --pink-bg:      oklch(0.6091 0.1752 326.69 / 0.1);
 
+  /* Due-date colors. Past and today default to red and pink but are user-configurable
+     (applied inline on <html> by lib/theme.ts); "future" is the accent. They are separate
+     tokens so overriding them never touches --red, which also marks errors. */
+  --due-past:     var(--red);
+  --due-past-bg:  var(--red-bg);
+  --due-today:    var(--pink);
+  --due-today-bg: var(--pink-bg);
+
   /* Typography */
   --font-sans:    'Nunito', sans-serif;
   --fs-title:     1.4rem;

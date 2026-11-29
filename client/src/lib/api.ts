@@ -17,6 +17,7 @@ const API = {
   config: '/api/config',
   configTimezone: '/api/config/timezone',
   configAccentColor: '/api/config/accent-color',
+  configDueColor: '/api/config/due-color',
   state: '/api/state',
   daysheet: '/api/daysheet',
   nextEvent: '/api/next-event',
@@ -119,6 +120,8 @@ const api = {
   setTimezone: (timezone: string) => request<ApiResult>('POST', API.configTimezone, { timezone }),
   setAccentColor: (accentColor: string | null) =>
     request<ApiResult>('POST', API.configAccentColor, { accentColor }),
+  setDueColor: (which: 'past' | 'today', color: string | null) =>
+    request<ApiResult>('POST', API.configDueColor, { which, color }),
   state: () => request<StateResponse>('GET', API.state),
   daysheet: (date: string) =>
     request<DaysheetResponse>('GET', `${API.daysheet}?date=${encodeURIComponent(date)}`),

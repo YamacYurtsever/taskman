@@ -9,6 +9,8 @@ export const useAppData = () => {
   const [calendarUrl, setCalendarUrl] = useState('');
   const [calendarAuthValid, setCalendarAuthValid] = useState(true);
   const [accentColor, setAccentColorState] = useState<string | null>(null);
+  const [pastColor, setPastColor] = useState<string | null>(null);
+  const [todayColor, setTodayColor] = useState<string | null>(null);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -45,6 +47,8 @@ export const useAppData = () => {
         setCalendarUrl(config?.calendarUrl || '');
         setCalendarAuthValid(config?.calendarAuthValid ?? true);
         setAccentColorState(config?.accentColor ?? null);
+        setPastColor(config?.pastColor ?? null);
+        setTodayColor(config?.todayColor ?? null);
         setAiEnabled(config?.aiEnabled ?? false);
         setData(await api.state());
       } finally {
@@ -58,6 +62,11 @@ export const useAppData = () => {
   const setAccentColor = useCallback(async (color: string | null) => {
     setAccentColorState(color);
     await api.setAccentColor(color);
+  }, []);
+
+  const setDueColor = useCallback(async (which: 'past' | 'today', color: string | null) => {
+    (which === 'past' ? setPastColor : setTodayColor)(color);
+    await api.setDueColor(which, color);
   }, []);
 
   useEffect(() => {
@@ -88,6 +97,9 @@ export const useAppData = () => {
     calendarAuthValid,
     accentColor,
     setAccentColor,
+    pastColor,
+    todayColor,
+    setDueColor,
     aiEnabled,
     loading,
     act,

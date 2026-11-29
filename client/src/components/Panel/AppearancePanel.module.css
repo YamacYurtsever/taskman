@@ -1,0 +1,19 @@
+.content {
+  composes: contentBox from './Panel.module.css';
+  border: var(--border-w) solid transparent;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp);
+}
+
+.divider {
+  align-self: stretch;
+  width: var(--border-w);
+  margin: var(--sp-sm) var(--sp-sm);
+  background: var(--divider);
+}

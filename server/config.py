@@ -14,6 +14,8 @@ USER_DEFAULTS = {
     "googleRefreshToken": None,
     "googleEmail": None,
     "accentColor": None,
+    "pastColor": None,
+    "todayColor": None,
 }
 
 DEFAULTS = {**SERVER_DEFAULTS, **USER_DEFAULTS}

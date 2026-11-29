@@ -195,6 +195,8 @@ def create_app(test_config=None):
             "calendarTimezone": tz_name,
             "userCalendars": user_calendars,
             "accentColor": cfg.get("accentColor"),
+            "pastColor": cfg.get("pastColor"),
+            "todayColor": cfg.get("todayColor"),
             "calendarAuthValid": calendar_auth_valid,
             "aiEnabled": ai_enabled(),
         })
@@ -247,6 +249,29 @@ def create_app(test_config=None):
             color = require_hex_color(raw) if raw is not None else None
             cfg = config.load(email)
             cfg["accentColor"] = color
+            config.save(cfg, email)
+
+            return ok()
+        except ServiceError as e:
+            return fail(str(e))
+
+    # Due-date colors: "future" is the accent color (above), so only past and today live here.
+    DUE_COLOR_KEYS = {"past": "pastColor", "today": "todayColor"}
+
+    @app.post("/api/config/due-color")
+    @require_auth
+    def set_due_color():
+        email = session["email"]
+        body = request.get_json(force=True) or {}
+
+        try:
+            key = DUE_COLOR_KEYS.get(body.get("which"))
+            if not key:
+                raise ServiceError("which must be 'past' or 'today'")
+            raw = body.get("color")
+            color = require_hex_color(raw) if raw is not None else None
+            cfg = config.load(email)
+            cfg[key] = color
             config.save(cfg, email)
 
             return ok()
