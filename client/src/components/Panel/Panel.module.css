@@ -134,6 +134,14 @@
   text-align: center;
 }
 
+/* Markdown "---" separators. */
+.contentBox hr {
+  height: 0;
+  margin: var(--sp-md) 0;
+  border: 0;
+  border-top: var(--border-w) solid var(--divider);
+}
+
 .contentBox h2,
 .contentBox h3,
 .contentBox h4 {

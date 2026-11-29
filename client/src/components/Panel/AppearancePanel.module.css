@@ -1,12 +1,30 @@
 .content {
   composes: contentBox from './Panel.module.css';
+  display: flex;
+  flex-direction: column;
   border: var(--border-w) solid transparent;
 }
 
 .row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--sp);
+  gap: var(--sp-md);
+  padding: var(--sp) var(--sp-sm);
+}
+
+.row + .row {
+  border-top: var(--border-w) solid var(--divider);
+}
+
+/* Compact the shared round buttons (theme toggle, color swatches) for list rows. */
+.row > button {
+  width: var(--logo-w);
+  height: var(--logo-w);
+  flex-shrink: 0;
+}
+
+.sample {
+  font-size: var(--fs);
+  font-weight: 500;
+  line-height: 1;
 }

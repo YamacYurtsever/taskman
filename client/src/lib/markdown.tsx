@@ -1,6 +1,8 @@
 import type { MouseEvent, ReactNode } from 'react';
 
 const CHECKBOX_LINE = /^(\s*)-\s\[([ xX])\]\s(.*)$/;
+// "---", "***" or "___" (three or more, optionally spaced) alone on a line.
+const SEPARATOR_LINE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const BULLET_LINE = /^(\s*)[-*]\s+(.*)$/;
 const HEADER_LINE = /^(#{1,3})\s+(.*)$/;
 const LINK_TOKEN = /\[([^\]]+)\]\(([^)]+)\)|https?:\/\/[^\s]+/g;
@@ -105,6 +107,14 @@ const renderMarkdown = (text: string, options: RenderMarkdownOptions = {}): Reac
           {renderLineWithLinks(headerText, lineIdx, linkClassName)}
         </Tag>,
       );
+      prevWasHeader = true;
+      return;
+    }
+
+    // Checked before bullets, since "* * *" would otherwise match as a bullet. Like
+    // headings, a rule is a block, so the next line needs no manual <br> of its own.
+    if (SEPARATOR_LINE.test(line)) {
+      nodes.push(<hr key={`line-${lineIdx}`} />);
       prevWasHeader = true;
       return;
     }
