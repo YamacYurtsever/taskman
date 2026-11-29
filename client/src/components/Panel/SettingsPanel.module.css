@@ -1,4 +1,5 @@
-/* Centers the capsule in the header, offset by the close button so it's truly centered. */
+/* Centers the capsule in the header, offset by the close button so it's truly centered.
+   Also the size container the capsule's layout switch below is measured against. */
 .header {
   flex: 1;
   min-width: 0;
@@ -6,37 +7,48 @@
   justify-content: center;
   align-self: center;
   padding-left: calc(var(--btn-w) + var(--sp-md));
+  container-type: inline-size;
 }
 
-/* One bordered capsule; buttons are separated by hairlines. It stays compact when it
-   fits on a line and wraps when it doesn't — each wrapped line then stretches to fill
-   the capsule, so there are never ragged gaps. */
+/* One bordered capsule; buttons are separated by hairlines. On one line it is a compact
+   pill (radius = half a row, the same shape as the topbar pills). */
 .capsule {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--theme-w);
   width: fit-content;
-  max-width: 100%;
   overflow: hidden;
   border: var(--border-w) solid var(--divider);
-  border-radius: var(--r-full);
+  border-radius: calc(var(--theme-w) / 2 + var(--border-w));
 }
 
 .capsule > button {
   /* Every button positioned, so they paint in DOM order: the accent button already is
      (for its hidden color input) and would otherwise cover the next button's hairline. */
   position: relative;
-  flex: 1 0 auto;
   width: auto;
-  min-width: var(--theme-w);
+  min-width: 0;
   height: var(--theme-w);
   border: 0;
   border-radius: 0;
   background: var(--primary);
   /* Left and top hairlines; the capsule's overflow clips the outer-edge ones, so only
-     the lines between buttons (and between wrapped rows) remain. */
+     the lines between buttons (and between rows) remain. */
   box-shadow: -1px 0 0 var(--divider), 0 -1px 0 var(--divider);
 }
 
 .capsule > button:focus-visible {
   outline-offset: calc(var(--outline-w) * -1);
+}
+
+/* Too narrow for one line (six buttons plus the borders): rearrange into a balanced
+   grid of equal cells instead of letting one button wrap on its own. Three columns is
+   half of the current six buttons — revisit if the number of buttons changes. */
+@container (max-width: 271px) {
+  .capsule {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
 }
