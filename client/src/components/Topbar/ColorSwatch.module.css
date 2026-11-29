@@ -5,7 +5,7 @@
 .swatch {
   width: var(--icon-w-btn);
   height: var(--icon-w-btn);
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   border: var(--border-w) solid var(--border);
   pointer-events: none;
 }
