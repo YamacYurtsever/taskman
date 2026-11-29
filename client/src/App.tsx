@@ -23,6 +23,7 @@ import { useAppData } from './hooks/useAppData';
 import { useIsMobile } from './hooks/useIsMobile';
 import { useIsNarrow } from './hooks/useIsNarrow';
 import { api, setUnauthorizedHandler } from './lib/api';
+import { canGoBack, goBack, pushEntry } from './lib/panelHistory';
 import { applyAccent, applyDueColors } from './lib/theme';
 import type { StateResponse, Task, TaskFilter } from './lib/types';
 import { cx, MSG } from './lib/utils';
@@ -46,11 +47,20 @@ const loadStoredPanelSize = (): PanelSize => {
   return Number.isFinite(n) ? n : null;
 };
 
-type SidePanel =
+// One thing the side panel can show. The panel keeps a stack of these (see lib/panelHistory)
+// so Back can return to the previous content; the last entry is what's showing.
+type PanelEntry =
   | { type: 'task'; taskId: string }
-  | { type: 'settings' }
-  | { type: 'day-calendar'; date: string }
-  | null;
+  | { type: 'settings'; view: SettingsView | null }
+  | { type: 'day-calendar'; date: string };
+
+const entriesEqual = (a: PanelEntry, b: PanelEntry) => {
+  if (a.type !== b.type) return false;
+  if (a.type === 'task' && b.type === 'task') return a.taskId === b.taskId;
+  if (a.type === 'settings' && b.type === 'settings') return a.view === b.view;
+  if (a.type === 'day-calendar' && b.type === 'day-calendar') return a.date === b.date;
+  return false;
+};
 
 type RouteProps = {
   data: StateResponse;
@@ -105,13 +115,11 @@ type AuthenticatedAppProps = {
 const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidePanel, setSidePanel] = useState<SidePanel>(null);
-  const [lastSidePanel, setLastSidePanel] = useState<SidePanel>(null);
+  const [panelStack, setPanelStack] = useState<PanelEntry[]>([]);
+  const [lastSidePanel, setLastSidePanel] = useState<PanelEntry | null>(null);
   const [panelMounted, setPanelMounted] = useState(false);
   const [panelClosing, setPanelClosing] = useState(false);
   const [panelSize, setPanelSize] = useState<PanelSize>(loadStoredPanelSize);
-  // Which settings view is showing under the icon row (empty until one is picked).
-  const [settingsView, setSettingsView] = useState<SettingsView | null>(null);
   const panelCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasPanelOpenRef = useRef(false);
   const {
@@ -159,6 +167,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     onLogout();
   }, [logout, onLogout]);
 
+  const sidePanel = panelStack[panelStack.length - 1] ?? null;
   const currentTask = sidePanel?.type === 'task' && data
     ? (data.tasks.find(t => t.id === sidePanel.taskId) ?? null)
     : null;
@@ -170,6 +179,12 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   // Whether the panel should be open right now — driven straight off sidePanel,
   // used only to decide the animation direction (see the effect below).
   const targetOpen = showingSettingsNow || showingDayCalendarNow || !!(currentTask && currentTaskList);
+
+  // History is cleared whenever the panel closes — including when the shown task vanishes
+  // (deleted, or replaced by its next occurrence) — so every opening starts fresh.
+  useEffect(() => {
+    if (data && panelStack.length > 0 && !targetOpen) setPanelStack([]);
+  }, [data, panelStack, targetOpen]);
 
   // The panel keeps rendering its last content while it fades out, since sidePanel
   // itself goes back to null immediately on close (before the exit animation ends).
@@ -210,23 +225,49 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     ? (data!.lists.find(l => l.id === displayedTask.listId) ?? null)
     : null;
   const showingSettings = lastSidePanel?.type === 'settings';
+  const displayedSettingsView = lastSidePanel?.type === 'settings' ? lastSidePanel.view : null;
   const displayedDayCalendarDate = lastSidePanel?.type === 'day-calendar' ? lastSidePanel.date : null;
   const showingDayCalendar = !!displayedDayCalendarDate;
 
-  const openDetail = useCallback((task: Task) => setSidePanel({ type: 'task', taskId: task.id }), []);
-  const toggleSettings = useCallback(
-    () => setSidePanel(p => (p?.type === 'settings' ? null : { type: 'settings' })),
+  const pushPanel = useCallback(
+    (entry: PanelEntry) => setPanelStack(stack => pushEntry(stack, entry, entriesEqual)),
     [],
   );
-  const openDayCalendar = useCallback((date: string) => setSidePanel({ type: 'day-calendar', date }), []);
-  const closeDetail = useCallback(() => setSidePanel(null), []);
+  const openDetail = useCallback((task: Task) => pushPanel({ type: 'task', taskId: task.id }), [pushPanel]);
+  // The gear closes settings when it's already showing; otherwise it opens it (a new step).
+  const toggleSettings = useCallback(
+    () => setPanelStack(stack =>
+      stack[stack.length - 1]?.type === 'settings'
+        ? []
+        : pushEntry(stack, { type: 'settings', view: null }, entriesEqual),
+    ),
+    [],
+  );
+  // Each settings view switch is its own history step.
+  const selectSettingsView = useCallback(
+    (view: SettingsView | null) => pushPanel({ type: 'settings', view }),
+    [pushPanel],
+  );
+  const openDayCalendar = useCallback((date: string) => pushPanel({ type: 'day-calendar', date }), [pushPanel]);
+  const closeDetail = useCallback(() => setPanelStack([]), []);
+
+  // An entry is only worth going back to while what it shows still exists.
+  const isEntryValid = useCallback(
+    (entry: PanelEntry) => entry.type !== 'task' || !!data?.tasks.some(t => t.id === entry.taskId),
+    [data],
+  );
+  const goBackInPanel = useCallback(
+    () => setPanelStack(stack => goBack(stack, isEntryValid)),
+    [isEntryValid],
+  );
+  const backAvailable = canGoBack(panelStack, isEntryValid);
 
   // Route changes should reset the panel outright, not play its slide-out
   // animation over whatever view we just navigated to.
   const closeDetailImmediate = useCallback(() => {
     if (panelCloseTimerRef.current) clearTimeout(panelCloseTimerRef.current);
     wasPanelOpenRef.current = false;
-    setSidePanel(null);
+    setPanelStack([]);
     setLastSidePanel(null);
     setPanelClosing(false);
     setPanelMounted(false);
@@ -332,13 +373,14 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               panelSize={panelSize}
               onResize={handlePanelResize}
               resizable={!isNarrow}
+              onBack={backAvailable ? goBackInPanel : undefined}
               headerFirstLine={showingSettings ? 'calc(var(--theme-w) + 2 * var(--border-w))' : undefined}
               header={
                 showingSettings
                   ? (
                       <SettingsPanelHeader
-                        view={settingsView}
-                        onSelectView={setSettingsView}
+                        view={displayedSettingsView}
+                        onSelectView={selectSettingsView}
                         onLogout={handleLogout}
                       />
                     )
@@ -363,7 +405,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               {showingSettings
                 ? (
                     <SettingsPanelBody
-                      view={settingsView}
+                      view={displayedSettingsView}
                       colors={{ accent: accentColor, past: pastColor, today: todayColor }}
                       onAccentChange={setAccentColor}
                       onPastChange={color => setDueColor('past', color)}

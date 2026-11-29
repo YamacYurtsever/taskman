@@ -10,12 +10,12 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
   align-items: center;
   column-gap: var(--sp-md);
-  padding-left: calc(var(--btn-w) + var(--sp-md));
+  padding-left: calc(var(--btn-w) + var(--sp-md) - var(--leading-w, 0px));
 }
 
 /* One more button (and the gap before it) in the actions container. */
 .headerWithActions {
-  padding-left: calc(2 * var(--btn-w) + var(--sp) + var(--sp-md));
+  padding-left: calc(2 * var(--btn-w) + var(--sp) + var(--sp-md) - var(--leading-w, 0px));
 }
 
 /* The group name and the due date share this style, so they look alike; the due date's

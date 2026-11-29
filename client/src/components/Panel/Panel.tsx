@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/utils';
+import { ChevronLeftIcon } from '../icons';
 import styles from './Panel.module.css';
 
 export type PanelSize = number | 'full' | null;
@@ -17,6 +18,8 @@ type PanelProps = {
   headerFirstLine?: string;
   // Buttons shown just left of the close button, in the same container so they align.
   headerActions?: ReactNode;
+  // When provided, a back button is shown at the left of the header.
+  onBack?: () => void;
   children: ReactNode;
 };
 
@@ -35,6 +38,7 @@ const Panel = ({
   header,
   headerFirstLine,
   headerActions,
+  onBack,
   children,
 }: PanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -97,9 +101,16 @@ const Panel = ({
         <div className={styles.resizeHandle} onPointerDown={handlePointerDown} />
       )}
       <div
-        className={styles.header}
+        className={cx(styles.header, onBack && styles.hasLeading)}
         style={headerFirstLine ? ({ '--header-first-line': headerFirstLine } as CSSProperties) : undefined}
       >
+        {onBack && (
+          <div className={styles.headerLeading}>
+            <button className={styles.closeBtn} onClick={onBack} title="Back">
+              <ChevronLeftIcon size={14} />
+            </button>
+          </div>
+        )}
         {header}
         <div className={styles.headerActions}>
           {headerActions}

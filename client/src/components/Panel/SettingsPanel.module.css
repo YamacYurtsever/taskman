@@ -6,7 +6,7 @@
   display: flex;
   justify-content: center;
   align-self: center;
-  padding-left: calc(var(--btn-w) + var(--sp-md));
+  padding-left: calc(var(--btn-w) + var(--sp-md) - var(--leading-w, 0px));
   container-type: inline-size;
 }
 
