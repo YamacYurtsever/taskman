@@ -108,7 +108,7 @@
 .checkboxLine {
   display: inline-flex;
   align-items: flex-start;
-  gap: var(--sp-sm);
+  gap: var(--sp);
   cursor: pointer;
 }
 
