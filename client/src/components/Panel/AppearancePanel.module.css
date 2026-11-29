@@ -16,13 +16,19 @@
   border-top: var(--border-w) solid var(--divider);
 }
 
-/* Compact, squared controls (theme toggle, color swatches) for list rows — the same
-   small corner radius as the other list components. */
+/* Squared controls (theme toggle, color swatches) for list rows — the same small corner
+   radius as the other list components. */
 .row > button {
-  width: var(--logo-w);
-  height: var(--logo-w);
+  width: var(--theme-w);
+  height: var(--theme-w);
   flex-shrink: 0;
   border-radius: var(--r-sm);
+}
+
+/* The color square inside a swatch grows with its button. */
+.row > button > span {
+  width: 50%;
+  height: 50%;
 }
 
 .name {
