@@ -69,7 +69,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: center;
+  /* Top of the header (it can be several lines tall), nudged down so it still sits on
+     the middle of a single-line title. */
+  align-self: flex-start;
+  margin-top: var(--sp-xs);
   width: var(--btn-w);
   height: var(--btn-w);
   background: none;
