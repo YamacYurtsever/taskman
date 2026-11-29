@@ -8,6 +8,7 @@
 .row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--sp-md);
   padding: var(--sp) var(--sp-sm);
 }
@@ -16,14 +17,20 @@
   border-top: var(--border-w) solid var(--divider);
 }
 
-/* Compact the shared round buttons (theme toggle, color swatches) for list rows. */
+/* Compact, squared controls (theme toggle, color swatches) for list rows — the same
+   small corner radius as the other list components. */
 .row > button {
   width: var(--logo-w);
   height: var(--logo-w);
   flex-shrink: 0;
+  border-radius: var(--r-sm);
 }
 
-.sample {
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--fs);
   font-weight: 500;
   line-height: 1;

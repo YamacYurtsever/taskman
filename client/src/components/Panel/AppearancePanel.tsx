@@ -17,25 +17,26 @@ type AppearancePanelBodyProps = {
   onTodayChange: (color: string | null) => void;
 };
 
-// One row per setting, like Connected Agents: the control on the left, and for each color
-// a live sample (a real due label, drawn with the same classes the task rows use) on the
-// right. Future is the app accent. Tooltips name the controls.
+// One row per setting, like Connected Agents: the name on the left (each color's name is
+// drawn in that color, with the task rows' own due classes) and its control on the right.
+// Future is the app accent. Tooltips repeat the control's purpose.
 const AppearancePanelBody = ({ colors, onAccentChange, onPastChange, onTodayChange }: AppearancePanelBodyProps) => (
   <div className={styles.content}>
     <div className={styles.row}>
+      <span className={styles.name}>Dark mode</span>
       <ThemeToggle />
     </div>
     <div className={styles.row}>
+      <span className={cx(styles.name, dueStyles['due-upcoming'])}>Future tasks</span>
       <ColorSwatch color={colors.accent} cssVar="--accent" title="Future and accent color" onChange={onAccentChange} />
-      <span className={cx(styles.sample, dueStyles['due-upcoming'])}>Tomorrow</span>
     </div>
     <div className={styles.row}>
+      <span className={cx(styles.name, dueStyles['due-today'])}>Today tasks</span>
       <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
-      <span className={cx(styles.sample, dueStyles['due-today'])}>Today</span>
     </div>
     <div className={styles.row}>
+      <span className={cx(styles.name, dueStyles['due-overdue'])}>Past tasks</span>
       <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />
-      <span className={cx(styles.sample, dueStyles['due-overdue'])}>Yesterday</span>
     </div>
   </div>
 );
