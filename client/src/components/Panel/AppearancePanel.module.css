@@ -28,5 +28,6 @@
   white-space: nowrap;
   font-size: var(--fs);
   font-weight: 500;
-  line-height: 1;
+  /* Tall enough that overflow: hidden (for the ellipsis) doesn't clip descenders like "g". */
+  line-height: 1.3;
 }

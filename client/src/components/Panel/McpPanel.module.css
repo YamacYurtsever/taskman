@@ -31,7 +31,8 @@
   white-space: nowrap;
   font-size: var(--fs);
   font-weight: 500;
-  line-height: 1;
+  /* Tall enough that overflow: hidden (for the ellipsis) doesn't clip descenders like "g". */
+  line-height: 1.3;
 }
 
 /* One capsule, three segments split by separators: Read | Write | eXecute-delete. */
@@ -41,6 +42,7 @@
   overflow: hidden;
   border: var(--border-w) solid var(--divider);
   border-radius: var(--r-sm);
+  background: var(--primary);
   font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1;
@@ -48,7 +50,7 @@
 
 .segment {
   padding: var(--sp-sm) var(--sp);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .segment + .segment {
