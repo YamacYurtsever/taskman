@@ -1,24 +1,68 @@
+import { useSyncExternalStore } from 'react';
+
 // Theme and accent are applied by the app shell (not by their settings controls),
 // so they take effect at startup even while the settings panel is closed.
 type Theme = 'light' | 'dark';
 
 const THEME_KEY = 'theme';
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-const getStoredTheme = (): Theme => {
+// The user's explicit choice, or null if they have never toggled the theme.
+const getStoredTheme = (): Theme | null => {
   try {
-    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    const stored = localStorage.getItem(THEME_KEY);
+    return stored === 'dark' || stored === 'light' ? stored : null;
   } catch {
-    return 'light';
+    return null;
   }
 };
 
+const getSystemTheme = (): Theme =>
+  window.matchMedia?.(DARK_QUERY).matches ? 'dark' : 'light';
+
+// An explicit choice wins; otherwise follow the browser/OS.
+const resolveTheme = (): Theme => getStoredTheme() ?? getSystemTheme();
+
+// The current theme as a tiny external store, so anything showing it (the toggle's icon,
+// the "Dark Mode"/"Light Mode" label) stays in sync without prop drilling.
+let currentTheme: Theme = resolveTheme();
+const themeListeners = new Set<() => void>();
+
+const subscribeToTheme = (listener: () => void) => {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+};
+
+const useTheme = (): Theme => useSyncExternalStore(subscribeToTheme, () => currentTheme);
+
+// Shows a theme without recording it as the user's choice.
 const applyTheme = (theme: Theme) => {
+  currentTheme = theme;
+  themeListeners.forEach(listener => listener());
   document.documentElement.setAttribute('data-theme', theme);
+};
+
+// The user picked a theme: show it and remember it (from then on the browser setting is
+// ignored).
+const setTheme = (theme: Theme) => {
+  applyTheme(theme);
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {
-    // storage unavailable: the theme just won't persist
+    // storage unavailable: the choice just won't persist
   }
+};
+
+// Called once before the first render. Until the user has chosen, the app also follows
+// live changes to the browser/OS color scheme. (Not recording the initial value is what
+// keeps "nothing recorded" meaning "use the browser default".)
+const initTheme = () => {
+  applyTheme(resolveTheme());
+  window.matchMedia?.(DARK_QUERY).addEventListener('change', () => {
+    if (!getStoredTheme()) applyTheme(getSystemTheme());
+  });
 };
 
 const applyAccent = (color: string | null) => {
@@ -59,4 +103,4 @@ const cssColorToHex = (value: string): string => {
 };
 
 export type { Theme };
-export { applyAccent, applyDueColors, applyTheme, cssColorToHex, getStoredTheme };
+export { applyAccent, applyDueColors, cssColorToHex, initTheme, setTheme, useTheme };
