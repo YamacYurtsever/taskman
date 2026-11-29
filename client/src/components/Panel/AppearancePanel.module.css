@@ -10,10 +10,3 @@
   justify-content: center;
   gap: var(--sp);
 }
-
-.divider {
-  align-self: stretch;
-  width: var(--border-w);
-  margin: var(--sp-sm) var(--sp-sm);
-  background: var(--divider);
-}

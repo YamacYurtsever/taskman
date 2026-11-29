@@ -15,16 +15,15 @@ type AppearancePanelBodyProps = {
   onTodayChange: (color: string | null) => void;
 };
 
-// Wordless: three color swatches (past, today, future = the app accent), a divider,
-// then the light/dark toggle. Tooltips name each one.
+// Wordless: the light/dark toggle, then three color swatches (future = the app accent,
+// today, past). Tooltips name each one.
 const AppearancePanelBody = ({ colors, onAccentChange, onPastChange, onTodayChange }: AppearancePanelBodyProps) => (
   <div className={styles.content}>
     <div className={styles.row}>
-      <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />
-      <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
-      <ColorSwatch color={colors.accent} cssVar="--accent" title="Future and accent color" onChange={onAccentChange} />
-      <span className={styles.divider} aria-hidden="true" />
       <ThemeToggle />
+      <ColorSwatch color={colors.accent} cssVar="--accent" title="Future and accent color" onChange={onAccentChange} />
+      <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
+      <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />
     </div>
   </div>
 );
