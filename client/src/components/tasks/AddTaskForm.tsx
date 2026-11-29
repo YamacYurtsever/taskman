@@ -89,14 +89,14 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
           >
             <span className={styles.inlineAddSeriesLabel}>×</span>
             {/* A recurring task has no count: the field stays (still a number input, so it keeps
-                its box styling) but is uneditable and shows a "-" placeholder. The typed
+                its box styling) but is uneditable and shows an em dash placeholder. The typed
                 count is kept, so switching back to a fixed count restores it. */}
             <input
               className={styles.inlineAddNumber}
               type="number"
               min={1}
               value={recurring ? '' : count}
-              placeholder={recurring ? '-' : undefined}
+              placeholder={recurring ? '—' : undefined}
               disabled={recurring}
               onChange={e => setCount(e.target.value)}
             />
