@@ -15,6 +15,8 @@ type PanelProps = {
   // Height of the header's first line (any CSS length). The close button centers on it;
   // defaults to a single-line title.
   headerFirstLine?: string;
+  // Buttons shown just left of the close button, in the same container so they align.
+  headerActions?: ReactNode;
   children: ReactNode;
 };
 
@@ -32,6 +34,7 @@ const Panel = ({
   resizable = false,
   header,
   headerFirstLine,
+  headerActions,
   children,
 }: PanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -98,7 +101,10 @@ const Panel = ({
         style={headerFirstLine ? ({ '--header-first-line': headerFirstLine } as CSSProperties) : undefined}
       >
         {header}
-        <button className={styles.closeBtn} onClick={onClose} title="Close (Esc)">✕</button>
+        <div className={styles.headerActions}>
+          {headerActions}
+          <button className={styles.closeBtn} onClick={onClose} title="Close (Esc)">✕</button>
+        </div>
       </div>
       <div className={styles.body}>{children}</div>
     </div>

@@ -16,7 +16,7 @@ import { Panel } from './components/Panel/Panel';
 import type { PanelSize } from './components/Panel/Panel';
 import { SettingsPanelBody, SettingsPanelHeader } from './components/Panel/SettingsPanel';
 import type { SettingsView } from './components/Panel/SettingsPanel';
-import { TaskPanelBody, TaskPanelHeader } from './components/Panel/TaskPanel';
+import { TaskPanelActions, TaskPanelBody, TaskPanelHeader } from './components/Panel/TaskPanel';
 import { Sidebar } from './components/Sidebar/Sidebar';
 import { Topbar } from './components/Topbar/Topbar';
 import { useAppData } from './hooks/useAppData';
@@ -345,10 +345,14 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                           task={displayedTask}
                           list={displayedTaskList}
                           today={data!.today}
-                          act={act}
-                          aiEnabled={aiEnabled}
+                          hasActions={aiEnabled}
                         />
                       ))
+              }
+              headerActions={
+                !showingSettings && !showingDayCalendar && displayedTask && aiEnabled
+                  ? <TaskPanelActions key={displayedTask.id} task={displayedTask} act={act} />
+                  : undefined
               }
             >
               {showingSettings

@@ -65,15 +65,23 @@
   overflow: hidden;
 }
 
+/* The close button and any extra header actions share this container, so they stay
+   aligned together. It is anchored to the top of the header, then pushed down to center
+   on the header's first line (a title by default; a panel with a taller first line sets
+   --header-first-line via the Panel headerFirstLine prop). */
+.headerActions {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  flex-shrink: 0;
+  gap: var(--sp);
+  margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--btn-w)) / 2);
+}
+
 .closeBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Anchored to the top, then pushed down to center on the header's first line (a title
-     by default; a panel with a taller first line sets --header-first-line via the Panel
-     headerFirstLine prop). */
-  align-self: flex-start;
-  margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--btn-w)) / 2);
   width: var(--btn-w);
   height: var(--btn-w);
   background: none;

@@ -11,20 +11,18 @@ import dueStyles from '../tasks/DueDate.module.css';
 import { MarkdownSections } from './MarkdownSections';
 import styles from './TaskPanel.module.css';
 
-type TaskPanelHeaderProps = {
-  task: Task;
-  list: TaskList;
-  today: string;
-  act: Action;
-  aiEnabled: boolean;
-};
-
 const FEEDBACK_MS = 700;
 
 type Feedback = 'nothing' | 'error' | null;
 
-const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderProps) => {
-  const dueInfo = task.due ? formatDue(task.due, today) : null;
+type TaskPanelActionsProps = {
+  task: Task;
+  act: Action;
+};
+
+// The AI breakdown / revert button. Rendered in the Panel's actions container (next to
+// the close button) rather than inside the header, so the two share one aligned row.
+const TaskPanelActions = ({ task, act }: TaskPanelActionsProps) => {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [, refreshUndo] = useReducer((n: number) => n + 1, 0);
@@ -92,17 +90,31 @@ const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderP
     </button>
   );
 
+  return aiButton;
+};
+
+type TaskPanelHeaderProps = {
+  task: Task;
+  list: TaskList;
+  today: string;
+  // Whether the actions container beside the close button is present, so the title's
+  // centering can account for its width.
+  hasActions: boolean;
+};
+
+const TaskPanelHeader = ({ task, list, today, hasActions }: TaskPanelHeaderProps) => {
+  const dueInfo = task.due ? formatDue(task.due, today) : null;
+
   return (
-    <div className={styles.header}>
-      <span className={styles.listName}>{list.name}</span>
+    <div className={cx(styles.header, hasActions && styles.headerWithActions)}>
+      <span className={cx(styles.meta, styles.listName)}>{list.name}</span>
       <h2 className={styles.taskName}>{task.name}</h2>
       <div className={styles.headerRight}>
         {dueInfo && (
-          <span className={cx(styles.due, dueInfo.cls && dueStyles[dueInfo.cls])}>
+          <span className={cx(styles.meta, dueInfo.cls && dueStyles[dueInfo.cls])}>
             {dueInfo.label}
           </span>
         )}
-        {aiEnabled && <span className={styles.headerAction}>{aiButton}</span>}
       </div>
     </div>
   );
@@ -214,4 +226,4 @@ const TaskPanelBody = ({ task, act }: TaskPanelBodyProps) => {
   );
 };
 
-export { TaskPanelHeader, TaskPanelBody };
+export { TaskPanelActions, TaskPanelHeader, TaskPanelBody };

@@ -1,47 +1,44 @@
 /* Header: the title sits on the panel's exact centerline, with the list name right-aligned
-   against it on the left and the due date (then the AI button, pushed to the far right)
-   on the right. The left padding balances the close button so the centerline is the
-   panel's, not just the header column's; the side columns shrink (with ellipsis) before
-   the title does. */
+   against it on the left and the due date on the right. The left padding balances the
+   actions container (close button, plus the AI button when present) so the centerline is
+   the panel's, not just the header column's; the side columns shrink (with ellipsis)
+   before the title does. */
 .header {
   flex: 1;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-  align-items: baseline;
+  align-items: center;
   column-gap: var(--sp-md);
   padding-left: calc(var(--btn-w) + var(--sp-md));
 }
 
-.listName {
-  justify-self: end;
+/* One more button (and the gap before it) in the actions container. */
+.headerWithActions {
+  padding-left: calc(2 * var(--btn-w) + var(--sp) + var(--sp-md));
+}
+
+/* The group name and the due date share this style, so they look alike; the due date's
+   color comes from its due-state class (DueDate.module.css) and the group name's from
+   .listName below. */
+.meta {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--fs-sm);
+  line-height: 1.3;
+}
+
+.listName {
+  justify-self: end;
   color: var(--text-2);
 }
 
 .headerRight {
   min-width: 0;
   display: flex;
-  align-items: baseline;
-  gap: var(--sp);
-}
-
-.headerAction {
-  display: flex;
-  align-self: center;
-  margin-left: auto;
-}
-
-.due {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fs-sm);
+  align-items: center;
 }
 
 .taskName {
