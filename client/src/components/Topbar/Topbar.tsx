@@ -1,14 +1,9 @@
 import { useLocation } from 'react-router-dom';
 import type { CSSProperties } from 'react';
 import type { TaskFilter } from '../../lib/types';
-import { AccentPicker } from './AccentPicker';
-import { InfoButton } from './InfoButton';
-import { McpButton } from './McpButton';
-import { MenuIcon, SignOutIcon } from '../icons';
+import { MenuIcon } from '../icons';
 import { NextEventPill } from './NextEventPill';
-import { SettingsMenu } from './SettingsMenu';
-import { SoundToggle } from './SoundToggle';
-import { ThemeToggle } from './ThemeToggle';
+import { SettingsButton } from './SettingsButton';
 import styles from './Topbar.module.css';
 
 type TopbarProps = {
@@ -16,11 +11,8 @@ type TopbarProps = {
   setFilter: (filter: TaskFilter) => void;
   showMenuButton: boolean;
   onMenuClick: () => void;
-  onLogout?: () => void;
-  accentColor?: string | null;
-  onAccentColorChange?: (color: string | null) => void;
-  onInfoClick?: () => void;
-  onMcpClick?: () => void;
+  settingsOpen: boolean;
+  onSettingsClick: () => void;
   onOpenDayCalendar?: (date: string) => void;
 };
 
@@ -34,11 +26,8 @@ const Topbar = ({
   setFilter,
   showMenuButton,
   onMenuClick,
-  onLogout,
-  accentColor,
-  onAccentColorChange,
-  onInfoClick,
-  onMcpClick,
+  settingsOpen,
+  onSettingsClick,
   onOpenDayCalendar,
 }: TopbarProps) => {
   const { pathname } = useLocation();
@@ -77,20 +66,7 @@ const Topbar = ({
         </div>
       )}
 
-      <SettingsMenu>
-        {onInfoClick && <InfoButton onClick={onInfoClick} />}
-        {onMcpClick && <McpButton onClick={onMcpClick} />}
-        <SoundToggle />
-        <ThemeToggle />
-        {onAccentColorChange && (
-          <AccentPicker accentColor={accentColor ?? null} onChange={onAccentColorChange} />
-        )}
-        {onLogout && (
-          <button className={styles.logoutBtn} title="Sign out" onClick={onLogout}>
-            <SignOutIcon />
-          </button>
-        )}
-      </SettingsMenu>
+      <SettingsButton open={settingsOpen} onClick={onSettingsClick} />
     </div>
   );
 };

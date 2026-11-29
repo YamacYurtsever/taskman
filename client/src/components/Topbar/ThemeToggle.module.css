@@ -19,6 +19,12 @@
   background: var(--primary-bg);
 }
 
+.themeToggle.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
 .themeToggle svg {
   width: var(--icon-w-btn);
   height: var(--icon-w-btn);

@@ -1,0 +1,11 @@
+.row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-self: center;
+  gap: var(--sp);
+  /* Balances the close button on the right so the row is truly centered. */
+  margin-left: calc(var(--btn-w) + var(--sp-md));
+}

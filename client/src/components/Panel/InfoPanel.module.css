@@ -1,9 +1,3 @@
-.title {
-  margin-right: auto;
-  font-size: var(--fs-lg);
-  font-weight: 700;
-}
-
 .content {
   composes: contentBox from './Panel.module.css';
   border: var(--border-w) solid transparent;

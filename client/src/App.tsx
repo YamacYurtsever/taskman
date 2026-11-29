@@ -12,10 +12,10 @@ import {
 
 import styles from './App.module.css';
 import { DayCalendarPanelBody, DayCalendarPanelHeader } from './components/Panel/DayCalendarPanel';
-import { InfoPanelBody, InfoPanelHeader } from './components/Panel/InfoPanel';
-import { McpPanelBody, McpPanelHeader } from './components/Panel/McpPanel';
 import { Panel } from './components/Panel/Panel';
 import type { PanelSize } from './components/Panel/Panel';
+import { SettingsPanelBody, SettingsPanelHeader } from './components/Panel/SettingsPanel';
+import type { SettingsView } from './components/Panel/SettingsPanel';
 import { TaskPanelBody, TaskPanelHeader } from './components/Panel/TaskPanel';
 import { Sidebar } from './components/Sidebar/Sidebar';
 import { Topbar } from './components/Topbar/Topbar';
@@ -47,8 +47,7 @@ const loadStoredPanelSize = (): PanelSize => {
 
 type SidePanel =
   | { type: 'task'; taskId: string }
-  | { type: 'info' }
-  | { type: 'mcp' }
+  | { type: 'settings' }
   | { type: 'day-calendar'; date: string }
   | null;
 
@@ -110,6 +109,8 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const [panelMounted, setPanelMounted] = useState(false);
   const [panelClosing, setPanelClosing] = useState(false);
   const [panelSize, setPanelSize] = useState<PanelSize>(loadStoredPanelSize);
+  // Which settings view is showing under the icon row (empty until one is picked).
+  const [settingsView, setSettingsView] = useState<SettingsView | null>(null);
   const panelCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasPanelOpenRef = useRef(false);
   const {
@@ -151,12 +152,11 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const currentTaskList = currentTask
     ? (data!.lists.find(l => l.id === currentTask.listId) ?? null)
     : null;
-  const showingInfoNow = sidePanel?.type === 'info';
-  const showingMcpNow = sidePanel?.type === 'mcp';
+  const showingSettingsNow = sidePanel?.type === 'settings';
   const showingDayCalendarNow = sidePanel?.type === 'day-calendar';
   // Whether the panel should be open right now — driven straight off sidePanel,
   // used only to decide the animation direction (see the effect below).
-  const targetOpen = showingInfoNow || showingMcpNow || showingDayCalendarNow || !!(currentTask && currentTaskList);
+  const targetOpen = showingSettingsNow || showingDayCalendarNow || !!(currentTask && currentTaskList);
 
   // The panel keeps rendering its last content while it fades out, since sidePanel
   // itself goes back to null immediately on close (before the exit animation ends).
@@ -196,14 +196,15 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const displayedTaskList = displayedTask
     ? (data!.lists.find(l => l.id === displayedTask.listId) ?? null)
     : null;
-  const showingInfo = lastSidePanel?.type === 'info';
-  const showingMcp = lastSidePanel?.type === 'mcp';
+  const showingSettings = lastSidePanel?.type === 'settings';
   const displayedDayCalendarDate = lastSidePanel?.type === 'day-calendar' ? lastSidePanel.date : null;
   const showingDayCalendar = !!displayedDayCalendarDate;
 
   const openDetail = useCallback((task: Task) => setSidePanel({ type: 'task', taskId: task.id }), []);
-  const openInfo = useCallback(() => setSidePanel({ type: 'info' }), []);
-  const openMcp = useCallback(() => setSidePanel({ type: 'mcp' }), []);
+  const toggleSettings = useCallback(
+    () => setSidePanel(p => (p?.type === 'settings' ? null : { type: 'settings' })),
+    [],
+  );
   const openDayCalendar = useCallback((date: string) => setSidePanel({ type: 'day-calendar', date }), []);
   const closeDetail = useCallback(() => setSidePanel(null), []);
 
@@ -261,11 +262,8 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
           setFilter={setFilter}
           showMenuButton={isMobile}
           onMenuClick={() => setSidebarOpen(true)}
-          onLogout={handleLogout}
-          accentColor={accentColor}
-          onAccentColorChange={setAccentColor}
-          onInfoClick={openInfo}
-          onMcpClick={openMcp}
+          settingsOpen={showingSettingsNow}
+          onSettingsClick={toggleSettings}
           onOpenDayCalendar={openDayCalendar}
         />
         <main className={cx(styles.main, panelMounted && styles.mainWithPanel)}>
@@ -322,11 +320,17 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               onResize={handlePanelResize}
               resizable={!isNarrow}
               header={
-                showingInfo
-                  ? <InfoPanelHeader />
-                  : showingMcp
-                    ? <McpPanelHeader />
-                    : showingDayCalendar
+                showingSettings
+                  ? (
+                      <SettingsPanelHeader
+                        view={settingsView}
+                        onSelectView={setSettingsView}
+                        accentColor={accentColor}
+                        onAccentColorChange={setAccentColor}
+                        onLogout={handleLogout}
+                      />
+                    )
+                  : showingDayCalendar
                     ? <DayCalendarPanelHeader />
                     : (displayedTask && displayedTaskList && (
                         <TaskPanelHeader
@@ -340,11 +344,9 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                       ))
               }
             >
-              {showingInfo
-                ? <InfoPanelBody />
-                : showingMcp
-                  ? <McpPanelBody />
-                  : showingDayCalendar
+              {showingSettings
+                ? <SettingsPanelBody view={settingsView} />
+                : showingDayCalendar
                   ? <DayCalendarPanelBody calendarUrl={calendarUrl} date={displayedDayCalendarDate!} />
                   : (displayedTask && <TaskPanelBody task={displayedTask} act={act} />)}
             </Panel>

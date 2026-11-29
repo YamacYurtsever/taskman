@@ -1,0 +1,8 @@
+.gearIcon {
+  display: block;
+  width: var(--icon-w);
+  height: var(--icon-w);
+  background-color: currentColor;
+  -webkit-mask: url('/icons/settings.png') center / contain no-repeat;
+  mask: url('/icons/settings.png') center / contain no-repeat;
+}

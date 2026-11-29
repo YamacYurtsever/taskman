@@ -89,30 +89,6 @@
   color: var(--accent);
 }
 
-.logoutBtn {
-  width: var(--theme-w);
-  height: var(--theme-w);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--border-w) solid var(--border);
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: color var(--animation-d-sm), background var(--animation-d-sm), border-color var(--animation-d-sm);
-}
-
-.logoutBtn:hover {
-  color: var(--text-1);
-  background: var(--primary-bg);
-}
-
-.logoutBtn svg {
-  width: var(--icon-w-btn);
-  height: var(--icon-w-btn);
-}
-
 @media (max-width: 480px) {
   .topbar {
     gap: var(--sp-xs);

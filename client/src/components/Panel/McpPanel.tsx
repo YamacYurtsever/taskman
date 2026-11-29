@@ -15,8 +15,6 @@ const LEVELS = [
 const levelOf = (scopes: string[]) =>
   Math.max(0, ...LEVELS.map((l, i) => (scopes.includes(l.scope) ? i : 0)));
 
-const McpPanelHeader = () => <h2 className={styles.title}>Connected Agents</h2>;
-
 const McpPanelBody = () => {
   const [connections, setConnections] = useState<McpConnection[] | null>(null);
 
@@ -64,4 +62,4 @@ const McpPanelBody = () => {
   );
 };
 
-export { McpPanelHeader, McpPanelBody };
+export { McpPanelBody };
