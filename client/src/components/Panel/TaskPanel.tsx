@@ -94,16 +94,16 @@ const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderP
 
   return (
     <div className={styles.header}>
-      <div className={styles.headerCenter}>
-        <span className={styles.listName}>{list.name}</span>
-        <h2 className={styles.taskName}>{task.name}</h2>
+      <span className={styles.listName}>{list.name}</span>
+      <h2 className={styles.taskName}>{task.name}</h2>
+      <div className={styles.headerRight}>
         {dueInfo && (
           <span className={cx(styles.due, dueInfo.cls && dueStyles[dueInfo.cls])}>
             {dueInfo.label}
           </span>
         )}
+        {aiEnabled && <span className={styles.headerAction}>{aiButton}</span>}
       </div>
-      {aiEnabled && <div className={styles.headerAction}>{aiButton}</div>}
     </div>
   );
 };
