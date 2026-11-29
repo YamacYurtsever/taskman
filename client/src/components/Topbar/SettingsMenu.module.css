@@ -65,15 +65,17 @@
   mask: url('/icons/settings.png') center / contain no-repeat;
 }
 
+/* Height animates between 0fr and 1fr, so the open menu always fits however many
+   items it holds — no hardcoded max-height to outgrow. */
 .items {
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  overflow: hidden;
-  transition: max-height var(--animation-d-sm), opacity var(--animation-d-sm);
+  transition: grid-template-rows var(--animation-d-sm), opacity var(--animation-d-sm);
 }
 
 .itemsOpen {
-  max-height: 240px;
+  grid-template-rows: 1fr;
   opacity: 1;
 }
 
@@ -81,6 +83,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .itemsInner > button {
