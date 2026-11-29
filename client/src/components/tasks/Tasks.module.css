@@ -430,7 +430,9 @@
 .focusedMetaRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-sm);
+  /* Same spacing between the count and the pin as between the panel's close and
+     breakdown buttons. */
+  gap: var(--sp);
 }
 
 .focusedMeta {
@@ -442,7 +444,16 @@
   color: var(--accent);
 }
 
+/* The pin matches the panel header buttons: a --panel-btn-w box with a 16px icon. The
+   more specific selector wins over the global .action-btn size. */
+.focusedMetaRow > :global(.action-btn.pin) {
+  width: var(--panel-btn-w);
+  height: var(--panel-btn-w);
+}
+
 .focusedMetaRow :global(.action-btn.pin) svg {
+  width: var(--icon-w-btn);
+  height: var(--icon-w-btn);
   transform: rotate(-10deg);
 }
 
