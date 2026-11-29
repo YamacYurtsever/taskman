@@ -68,6 +68,8 @@
   --lift-sm:           -1px;
   --icon-scale-hover:  1.1;
   --overlay-bg:        rgba(18, 18, 18, 0.28);
+  /* Faint tint of the text color: reads as "darker" in light mode and "brighter" in dark mode. */
+  --active-bg:         color-mix(in srgb, var(--text-1) 10%, transparent);
 
   /* Default theme */
   --bg:           #f6f3ee;
