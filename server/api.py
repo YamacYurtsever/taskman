@@ -16,6 +16,12 @@ from server.constants import DATE_FORMAT, SESSIONS_PATH, DaysheetEntryType
 
 DIST_DIR = Path(__file__).resolve().parent.parent / "client" / "dist"
 from server.services import auth
+from server.services.breakdown import (
+    NotConfigured,
+    RateLimited,
+    generate_breakdown,
+    is_enabled as ai_enabled,
+)
 from server.services.daysheet import add_log, continue_task
 from server.services.tasks import (
     add_task,
@@ -190,6 +196,7 @@ def create_app(test_config=None):
             "userCalendars": user_calendars,
             "accentColor": cfg.get("accentColor"),
             "calendarAuthValid": calendar_auth_valid,
+            "aiEnabled": ai_enabled(),
         })
 
     @app.get("/api/next-event")
@@ -460,6 +467,19 @@ def create_app(test_config=None):
             email=email,
             tz_name=tz_name,
         ))
+
+    @app.post("/api/task-breakdown")
+    @require_auth
+    def api_task_breakdown():
+        email = session["email"]
+        body = request.get_json(force=True) or {}
+
+        try:
+            result = generate_breakdown(body.get("taskId", ""), email)
+        except ServiceError as e:
+            return fail(str(e), 429 if isinstance(e, RateLimited) else 503 if isinstance(e, NotConfigured) else 400)
+
+        return jsonify({"ok": True, "message": "" if result["changed"] else "nothing to organize", **result})
 
     @app.post("/api/flag-task")
     @require_auth

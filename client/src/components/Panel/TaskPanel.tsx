@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { API } from '../../lib/api';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { API, api } from '../../lib/api';
+import { clearBreakdownUndo, loadBreakdownUndo, saveBreakdownUndo } from '../../lib/breakdownUndo';
+import { setPendingDraft, usePendingDraft } from '../../lib/descriptionDraft';
 import { CHECKBOX_LINE } from '../../lib/markdown';
 import type { Task, TaskList } from '../../lib/types';
 import { cx, formatDue } from '../../lib/utils';
+import { BrainIcon, UndoIcon } from '../icons';
 import type { Action } from '../tasks/Tasks.shared';
 import dueStyles from '../tasks/DueDate.module.css';
 import { MarkdownSections } from './MarkdownSections';
@@ -12,10 +15,59 @@ type TaskPanelHeaderProps = {
   task: Task;
   list: TaskList;
   today: string;
+  act: Action;
+  aiEnabled: boolean;
 };
 
-const TaskPanelHeader = ({ task, list, today }: TaskPanelHeaderProps) => {
+const NOTE_MS = 3000;
+
+const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderProps) => {
   const dueInfo = task.due ? formatDue(task.due, today) : null;
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [, refreshUndo] = useReducer((n: number) => n + 1, 0);
+  const hasPendingEdit = usePendingDraft(task.id);
+
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => setNote(''), NOTE_MS);
+    return () => clearTimeout(timer);
+  }, [note]);
+
+  // Revert is offered only while the description still equals the AI output.
+  const undo = loadBreakdownUndo(task.id);
+  const canRevert = !!undo && undo.after === task.description;
+
+  const breakdown = async () => {
+    setBusy(true);
+    const res = await api.taskBreakdown(task.id);
+
+    if (!res.ok) {
+      setNote(res.message);
+    } else if (!res.changed) {
+      setNote('Nothing to organize');
+    } else {
+      saveBreakdownUndo(task.id, { before: task.description, after: res.description });
+      const saved = await act(API.taskDescription, { taskId: task.id, description: res.description });
+      if (!saved) {
+        clearBreakdownUndo(task.id);
+        setNote('Could not save');
+      }
+    }
+
+    refreshUndo();
+    setBusy(false);
+  };
+
+  const revert = async () => {
+    if (!undo) return;
+    setBusy(true);
+    const saved = await act(API.taskDescription, { taskId: task.id, description: undo.before });
+    if (saved) clearBreakdownUndo(task.id);
+    else setNote('Could not save');
+    refreshUndo();
+    setBusy(false);
+  };
 
   return (
     <>
@@ -26,6 +78,26 @@ const TaskPanelHeader = ({ task, list, today }: TaskPanelHeaderProps) => {
           {dueInfo.label}
         </span>
       )}
+      {note && <span className={styles.aiNote}>{note}</span>}
+      {aiEnabled && (canRevert ? (
+        <button
+          className={cx('action-btn', styles.aiBtn)}
+          title="Revert to original"
+          disabled={busy}
+          onClick={revert}
+        >
+          <UndoIcon size={14} />
+        </button>
+      ) : (
+        <button
+          className={cx('action-btn', styles.aiBtn, busy && styles.aiBusy)}
+          title="Break down into subtasks (AI)"
+          disabled={busy || hasPendingEdit || !task.description.trim()}
+          onClick={breakdown}
+        >
+          <BrainIcon size={14} />
+        </button>
+      ))}
     </>
   );
 };
@@ -39,6 +111,8 @@ const TaskPanelBody = ({ task, act }: TaskPanelBodyProps) => {
   const [prevTaskId, setPrevTaskId] = useState(task.id);
   const [isEditing, setIsEditing] = useState(false);
   const [localDesc, setLocalDesc] = useState(task.description);
+  const [prevServerDesc, setPrevServerDesc] = useState(task.description);
+  const hasPendingEdit = usePendingDraft(task.id);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const taskIdRef = useRef(task.id);
 
@@ -52,24 +126,38 @@ const TaskPanelBody = ({ task, act }: TaskPanelBodyProps) => {
     setIsEditing(false);
   }
 
+  // Adopt descriptions changed from outside this panel (e.g. AI breakdown or
+  // revert) — but never clobber text the user is typing or hasn't saved yet.
+  if (prevServerDesc !== task.description) {
+    setPrevServerDesc(task.description);
+    if (!isEditing && !hasPendingEdit && task.description !== localDesc) {
+      setLocalDesc(task.description);
+    }
+  }
+
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      setPendingDraft(null);
     };
   }, []);
 
   const scheduleSave = useCallback((value: string) => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
+      timerRef.current = null;
       act(API.taskDescription, {
         taskId: taskIdRef.current,
         description: value,
+      }).finally(() => {
+        if (!timerRef.current) setPendingDraft(null);
       });
     }, 600);
   }, [act]);
 
   const handleChange = (value: string) => {
     setLocalDesc(value);
+    setPendingDraft(task.id);
     scheduleSave(value);
   };
 
@@ -82,6 +170,7 @@ const TaskPanelBody = ({ task, act }: TaskPanelBodyProps) => {
       lines[lineIdx] = `${indent}- [${mark.toLowerCase() === 'x' ? ' ' : 'x'}] ${rest}`;
       const newDesc = lines.join('\n');
       if (timerRef.current) clearTimeout(timerRef.current);
+      setPendingDraft(null);
       act(API.taskDescription, { taskId: taskIdRef.current, description: newDesc });
       return newDesc;
     });

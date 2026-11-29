@@ -45,9 +45,12 @@ Create `~/taskman/.env`:
 GOOGLE_CLIENT_ID=your-client-id
 GOOGLE_CLIENT_SECRET=your-client-secret
 TASKMAN_BASE_URL=https://your-domain.com
+ANTHROPIC_API_KEY=your-anthropic-key
 ```
 
 `TASKMAN_BASE_URL` drives the OAuth redirect URI and post-login redirect. It must match the authorised redirect URI registered in Google Cloud Console.
+
+`ANTHROPIC_API_KEY` is optional: it powers the AI breakdown button in the task panel (Milestone 17). Without it the button is hidden and everything else works. Task descriptions are sent to Anthropic's API only when that button is clicked.
 
 Restrict access to the file:
 

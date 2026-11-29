@@ -22,6 +22,41 @@
   text-overflow: ellipsis;
 }
 
+.aiBtn {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.aiBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.aiBtn:disabled:hover {
+  color: var(--text-2);
+  background: transparent;
+}
+
+.aiBusy {
+  animation: aiPulse 1s ease-in-out infinite;
+}
+
+@keyframes aiPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.aiNote {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
 .descriptionArea {
   flex: 1;
   min-height: 0;

@@ -35,6 +35,14 @@ type ConfigResponse = {
   calendarTimezone: string;
   accentColor: string | null;
   calendarAuthValid: boolean;
+  aiEnabled: boolean;
+};
+
+type BreakdownResponse = {
+  ok: boolean;
+  message: string;
+  description: string;
+  changed: boolean;
 };
 
 type DaysheetEntry = {
@@ -108,4 +116,5 @@ export type {
   NextEvent,
   NextEventResponse,
   McpConnection,
+  BreakdownResponse,
 };

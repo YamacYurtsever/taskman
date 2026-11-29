@@ -6,3 +6,4 @@ pytest
 vulture
 google-auth-oauthlib
 google-api-python-client
+anthropic

@@ -117,6 +117,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     calendarUrl,
     accentColor,
     setAccentColor,
+    aiEnabled,
     loading,
     act,
     refresh,
@@ -328,7 +329,14 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                     : showingDayCalendar
                     ? <DayCalendarPanelHeader />
                     : (displayedTask && displayedTaskList && (
-                        <TaskPanelHeader task={displayedTask} list={displayedTaskList} today={data!.today} />
+                        <TaskPanelHeader
+                          key={displayedTask.id}
+                          task={displayedTask}
+                          list={displayedTaskList}
+                          today={data!.today}
+                          act={act}
+                          aiEnabled={aiEnabled}
+                        />
                       ))
               }
             >

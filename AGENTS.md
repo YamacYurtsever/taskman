@@ -42,6 +42,7 @@ taskman/
     mcp_routes.py       MCP connector blueprint: /mcp, OAuth 2.1 server, connection management
     __init__.py         Re-exports create_app from api.py
     services/           Business logic called by routes
+      breakdown.py      AI breakdown: description to checklist via the Anthropic API
       daysheet.py       Log and continue entry operations
       mcp_oauth.py      MCP OAuth store (clients, codes, hashed tokens)
       mcp_tools.py      MCP tool registry, scope enforcement, JSON-RPC dispatch
@@ -53,6 +54,7 @@ taskman/
     tests/              Pytest test suite
       test_api.py       Flask route tests
       test_auth.py      Auth, login, OAuth, and config route tests
+      test_breakdown.py AI breakdown service and route tests (API client mocked)
       test_daysheet.py  Daysheet service tests
       test_mcp.py       MCP OAuth flow, scope enforcement, and tool tests
       test_tasks.py     Task service tests
@@ -337,11 +339,31 @@ Exposes Taskman to the user's AI agents as a custom MCP connector (e.g. claude.a
 - [x] Settings UI to view/revoke connected agents
 - [ ] Manual: add Taskman as a custom connector in claude.ai, complete the OAuth flow granting read only and confirm write and delete tools are refused; re-grant with write and confirm add/done/log work and appear in the web UI but delete is refused; re-grant with delete and confirm deletes work; revoke and confirm the agent loses access
 
+##### Milestone 17 — AI Breakdown
+
+A brain button in the task panel header turns a task's unorganized brainstorm text into an actionable breakdown of subtasks. It sits to the left of the close button, so it is available in both the read-only and edit views (the textarea only exists in edit mode) and shares one fixed slot with its undo counterpart. A click replaces the description in one step — no preview — with a single-level undo as the safety net.
+
+**What the model does:** restructures, never discards. Actionable items become `- [ ]` lines (sub-steps nested by indentation); non-actionable content (context, links) stays as plain text above the list; already-ticked `- [x]` items stay ticked; it must not invent tasks. Input is the task name, list and group name, due date, and the current description. If nothing is actionable the description is left unchanged, the undo slot is not touched, and the panel reports "nothing to organize".
+
+**Undo (local):** the undo lives in `localStorage`, keyed by task id as `{before, after}` (pre-AI text and AI output), so no schema change and no server involvement. The rule is a plain derived check: the button shows **Revert** when an entry exists and the current description is exactly equal to `after`, and the brain otherwise. Any edit — including ticking a checkbox — therefore swaps the button back to the brain, and undoing the edit (text matches `after` again) brings Revert back; nothing is deleted on divergence. Revert saves `before` through the existing `task-description` route and deletes the entry. The slot is single-level per task — a new AI run overwrites it. Tradeoff accepted: the undo is per-browser, so it does not follow the user across devices and is lost if site data is cleared; since the AI result is already saved to the server, the only thing at risk is the ability to restore the original text. All `localStorage` access is wrapped in try/catch and the feature degrades to "no undo" if storage is unavailable.
+
+**Backend:** `POST /api/task-breakdown` (`{taskId}`) is stateless and read-only: it calls the Anthropic API with `ANTHROPIC_API_KEY` (model `claude-haiku-5-5`: fast and cheap for a short restructuring job), validates the output (only checkbox lines and plain text, length-capped; on any failure it returns an error and the description is untouched) and returns the proposed text. The frontend stores the undo entry and then saves the new description through the existing `task-description` route, so there is no new write path. A small per-user rate limit guards against a stuck button or script running up usage. `GET /api/config` gains `aiEnabled` (key present) so the frontend hides the button when the server has no key. Task text is sent to Anthropic's API only when the button is clicked; the deploy README notes this.
+
+**Frontend:** `TaskPanelHeader` gains the brain/revert button (brain icon with spinner while in flight; undo-arrow icon with a "Revert to original" tooltip). It is disabled while the description is empty or has unsaved edits (the debounced save must flush first so the model never sees stale text), and hidden when `aiEnabled` is false. If the model returns the text unchanged ("nothing to organize"), no undo entry is written and the panel says so.
+
+**Implementation:** `server/services/breakdown.py` — `generate_breakdown` is a plain function that raises `ServiceError` (not `service()`-wrapped, since it returns data); `NotConfigured` maps to 503 and `RateLimited` to 429 in the route. The prompt passes task name/list/group/due in a `<context>` block and the description in `<notes>` (treated as data, not instructions); echoed context lines and code fences are stripped from the output, and a result with no checkbox lines (or identical text) is reported as unchanged. Limits: 20k chars in/out, 10 calls per user per 10 minutes (in-memory, per gunicorn worker). Frontend: `TaskPanelHeader` owns the brain/revert button, `lib/breakdownUndo.ts` is the `localStorage` undo store, and `lib/descriptionDraft.ts` is a tiny shared store marking an unsaved description edit so the header can disable the button until the debounced save lands. `TaskPanelBody` now adopts server-side description changes (AI result, revert) unless the user is editing or has an unsaved edit.
+
+**Interactions:** works with recurring tasks — the generated checklist resets on every occurrence, so a one-off brainstorm becomes a reusable routine. MCP agents see the final description like any other.
+
+- [x] Server: `anthropic` dependency and `generate_breakdown` service (prompt, output validation, rate limit), wrapped with `service()` and unit tested with the API client mocked (happy path, nothing-to-organize, invalid output, missing key, rate limit)
+- [x] Server: `POST /api/task-breakdown` and `aiEnabled` in `/api/config`
+- [x] Frontend: header button (brain ⇄ revert) with loading, disabled, and hidden states; local undo store (`{before, after}` per task id, shown while the description equals `after`); types and `api.ts` updated; lint and build pass
+- [x] Docs: deploy README gains `ANTHROPIC_API_KEY` (the Information panel is still a placeholder, so its mention of the feature waits for that content)
+- [ ] Manual: paste a messy brainstorm, click the brain and confirm the checklist replaces it; edit a word or tick a box and confirm the button returns to the brain, then undo that edit and confirm Revert comes back; revert and confirm the original text is restored exactly and persists after refresh; confirm Revert survives a refresh but not a different browser; remove the key and confirm the button disappears; confirm a recurring task's next occurrence starts with the checklist unchecked
+
 ##### Future
 
-- When we skip or complete a recurring task, uncheck checkboxes
 - Native calendar (or at least a visual wrapper)
 - Daysheet analytics - skip days with no daysheet entry
-- Turn a task description into an actionable checklist (AI)
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?
 - Drag and drop to move tasks in group view?

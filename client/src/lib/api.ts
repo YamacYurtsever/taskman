@@ -1,6 +1,7 @@
 import type {
   ApiResult,
   AuthStatusResponse,
+  BreakdownResponse,
   ConfigResponse,
   DaysheetResponse,
   McpConnection,
@@ -47,6 +48,7 @@ const API = {
   taskDescription: '/api/task-description',
   pinList: '/api/pin-list',
   flagTask: '/api/flag-task',
+  taskBreakdown: '/api/task-breakdown',
 } as const;
 
 let unauthorizedHandler: (() => void) | null = null;
@@ -88,6 +90,26 @@ const request = async <T>(
   }
 };
 
+// Unlike `request`, surfaces the server's error message so the UI can show it.
+const taskBreakdown = async (taskId: string): Promise<BreakdownResponse> => {
+  const failure = (message: string): BreakdownResponse => ({ ok: false, message, description: '', changed: false });
+  try {
+    const res = await fetch(API.taskBreakdown, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ taskId }),
+    });
+    if (res.status === 401) {
+      unauthorizedHandler?.();
+      return failure('Signed out');
+    }
+    const json = await res.json().catch(() => null);
+    return json ?? failure('Request failed');
+  } catch {
+    return failure('Request failed');
+  }
+};
+
 const api = {
   authStatus: () => request<AuthStatusResponse>('GET', API.authStatus),
   oauthStart: () => request<{ url: string }>('GET', API.oauthStart),
@@ -103,6 +125,7 @@ const api = {
   nextEvent: () => request<NextEventResponse>('GET', API.nextEvent),
   mcpConnections: () => request<{ connections: McpConnection[] }>('GET', API.mcpConnections),
   mcpRevoke: (id: string) => request<ApiResult>('POST', API.mcpRevoke, { id }),
+  taskBreakdown,
   post: (path: string, body: unknown) => request<ApiResult>('POST', path, body),
 };
 

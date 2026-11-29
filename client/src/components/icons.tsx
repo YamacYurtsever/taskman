@@ -160,6 +160,20 @@ const PlugIcon = (props: IconProps) => (
   </Icon>
 );
 
+const BrainIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 2.5a2 2 0 0 0-2 2 2 2 0 0 0-1.5 3.3A2.2 2.2 0 0 0 4 11.3 2 2 0 0 0 6 13.5a1.5 1.5 0 0 0 2-1.4V3.9A1.5 1.5 0 0 0 6 2.5z" />
+    <path d="M10 2.5a2 2 0 0 1 2 2 2 2 0 0 1 1.5 3.3A2.2 2.2 0 0 1 12 11.3a2 2 0 0 1-2 2.2 1.5 1.5 0 0 1-2-1.4" />
+  </Icon>
+);
+
+const UndoIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M5.5 3L2.5 6l3 3" />
+    <path d="M2.5 6H10a3.5 3.5 0 0 1 0 7H6" />
+  </Icon>
+);
+
 const CalendarIcon = (props: IconProps) => (
   <Icon {...props}>
     <rect x="2" y="3" width="12" height="11" rx="1.5" />
@@ -211,4 +225,6 @@ export {
   GoogleLogoIcon,
   CalendarIcon,
   PlugIcon,
+  BrainIcon,
+  UndoIcon,
 };
