@@ -14,7 +14,7 @@ type MarkdownSectionsProps = RenderMarkdownOptions & {
 // nav-pill row, instead of each caller deciding for itself whether to.
 const MarkdownSections = ({ text, contentClassName, contentProps, ...options }: MarkdownSectionsProps) => {
   const sections = extractHeadings(text, 1);
-  const contentNodes = renderMarkdown(text, options);
+  const contentNodes = renderMarkdown(text, { bulletLineClassName: styles.bullet, ...options });
 
   return (
     <>

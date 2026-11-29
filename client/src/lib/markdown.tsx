@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 
 const CHECKBOX_LINE = /^(\s*)-\s\[([ xX])\]\s(.*)$/;
+const BULLET_LINE = /^(\s*)[-*]\s+(.*)$/;
 const HEADER_LINE = /^(#{1,3})\s+(.*)$/;
 const LINK_TOKEN = /\[([^\]]+)\]\(([^)]+)\)|https?:\/\/[^\s]+/g;
 const HEADING_TAGS = ['h2', 'h3', 'h4'] as const;
@@ -79,11 +80,12 @@ const renderLineWithLinks = (line: string, lineIdx: number, linkClassName?: stri
 type RenderMarkdownOptions = {
   linkClassName?: string;
   checkboxLineClassName?: string;
+  bulletLineClassName?: string;
   onToggleCheckbox?: (lineIdx: number) => void;
 };
 
 const renderMarkdown = (text: string, options: RenderMarkdownOptions = {}): ReactNode[] => {
-  const { linkClassName, checkboxLineClassName, onToggleCheckbox } = options;
+  const { linkClassName, checkboxLineClassName, bulletLineClassName, onToggleCheckbox } = options;
   const nodes: ReactNode[] = [];
   let prevWasHeader = false;
 
@@ -124,8 +126,24 @@ const renderMarkdown = (text: string, options: RenderMarkdownOptions = {}): Reac
             onChange={() => onToggleCheckbox?.(lineIdx)}
             onClick={e => e.stopPropagation()}
           />
-          {renderLineWithLinks(rest, lineIdx, linkClassName)}
+          <span>{renderLineWithLinks(rest, lineIdx, linkClassName)}</span>
         </label>,
+      );
+      return;
+    }
+
+    // Checked after checkboxes, since "- [ ] x" would otherwise match as a plain bullet.
+    const bulletMatch = line.match(BULLET_LINE);
+    if (bulletMatch) {
+      const [, indent, rest] = bulletMatch;
+      nodes.push(
+        <span
+          key={`line-${lineIdx}`}
+          className={bulletLineClassName}
+          style={indent ? { marginLeft: `${indent.length * 0.6}em` } : undefined}
+        >
+          <span>{renderLineWithLinks(rest, lineIdx, linkClassName)}</span>
+        </span>,
       );
       return;
     }

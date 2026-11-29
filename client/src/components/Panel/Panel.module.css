@@ -107,6 +107,21 @@
   word-break: break-word;
 }
 
+/* Markdown "- item" lines. The marker box matches the checkbox width and the gap
+   matches checkbox lines, so bullet text lines up with checklist text. */
+.bullet {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--sp);
+}
+
+.bullet::before {
+  content: '•';
+  flex-shrink: 0;
+  width: var(--checkbox-w);
+  text-align: center;
+}
+
 .contentBox h2,
 .contentBox h3,
 .contentBox h4 {
