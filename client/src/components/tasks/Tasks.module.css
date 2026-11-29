@@ -649,11 +649,18 @@
   outline: none;
 }
 
-/* Not applicable (e.g. the count of a recurring task): dimmed and uneditable. */
+/* Not applicable (e.g. the count of a recurring task): the box stays fully visible, just
+   uneditable — a muted, centered value on a light fill. */
 .inlineAddNumber:disabled {
-  opacity: 0.5;
+  background: var(--primary-bg);
+  color: var(--text-3);
   cursor: not-allowed;
   text-align: center;
+}
+
+.inlineAddNumber:disabled::placeholder {
+  color: var(--text-3);
+  opacity: 1;
 }
 
 @media (max-width: 780px) {
