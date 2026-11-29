@@ -32,7 +32,7 @@ const AppearancePanelBody = ({ colors, onAccentChange, onPastChange, onTodayChan
     </div>
     <div className={styles.row}>
       <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
-      <span className={cx(styles.name, dueStyles['due-today'])}>Today Tasks</span>
+      <span className={cx(styles.name, dueStyles['due-today'])}>Today's Tasks</span>
     </div>
     <div className={styles.row}>
       <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />

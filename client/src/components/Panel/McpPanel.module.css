@@ -10,6 +10,10 @@
   align-items: center;
   gap: var(--sp);
   padding: var(--sp) var(--sp-sm);
+  /* Same row height as the Appearance rows (a --control-w control plus the same padding).
+     content-box so the padding adds to it, exactly as it does there. */
+  box-sizing: content-box;
+  min-height: var(--control-w);
 }
 
 .row + .row {
