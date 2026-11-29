@@ -7,9 +7,9 @@ import styles from './McpPanel.module.css';
 
 // Permission levels, cumulative: each one includes the ones before it.
 const LEVELS = [
-  { scope: 'read', label: 'Read' },
-  { scope: 'write', label: 'Read & write' },
-  { scope: 'delete', label: 'Read, write & delete' },
+  { scope: 'read', letter: 'R', label: 'Read' },
+  { scope: 'write', letter: 'W', label: 'Read & write' },
+  { scope: 'delete', letter: 'X', label: 'Read, write & delete' },
 ];
 
 const levelOf = (scopes: string[]) =>
@@ -42,6 +42,14 @@ const McpPanelBody = () => {
         const level = levelOf(conn.scopes);
         return (
           <div key={conn.id} className={styles.row}>
+            <span className={styles.name}>{conn.clientName}</span>
+            <span className={styles.level} title={LEVELS[level].label} aria-label={LEVELS[level].label}>
+              {LEVELS.map((l, i) => (
+                <span key={l.scope} className={cx(styles.segment, i <= level && styles.segmentOn)}>
+                  {l.letter}
+                </span>
+              ))}
+            </span>
             <button
               className={cx('action-btn', styles.revoke)}
               title={`Revoke ${conn.clientName}`}
@@ -49,12 +57,6 @@ const McpPanelBody = () => {
             >
               <DeleteIcon />
             </button>
-            <span className={styles.name}>{conn.clientName}</span>
-            <span className={styles.level} title={LEVELS[level].label} aria-label={LEVELS[level].label}>
-              {LEVELS.map((l, i) => (
-                <span key={l.scope} className={cx(styles.dot, i <= level && styles.dotOn)} />
-              ))}
-            </span>
           </div>
         );
       })}
