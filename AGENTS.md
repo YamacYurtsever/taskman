@@ -192,7 +192,7 @@ CSS gotchas learned the hard way:
 
 ### Task rows and cards
 
-`TaskRow` shows the name, a due label, a description icon, a right-edge progress bar for checklist completion, and a flag border. The due label, flag border, progress bar, and every button's hover all use the task's due-state color (past, today, or future/accent), set per row as `--due-color` / `--due-bg`; completed rows stay on the accent. The row also hosts the recurring marker, a skip button (recurring, non-done rows only, behind `confirm()`), and the edit/move/duplicate/delete actions. `AddTaskForm` has single and batch modes; recurring mode lives in the batch row.
+`TaskRow` shows the name, a due label, a description icon, a right-edge progress bar for checklist completion, and a flag border. The due label, flag border, progress bar, and every button's hover all use the task's due-state color (past, today, or future/accent), set per row as `--due-color` / `--due-bg`; completed rows stay on the accent. The row also hosts the recurring marker, a skip button (recurring, non-done rows only, behind `confirm()`), and the edit/move/duplicate/delete actions. `AddTaskForm` has single and batch modes; recurring mode (the ∞ toggle) lives in the batch row, where the count field becomes an inert, dashed `∞` since a recurring task has no count (the typed count is kept for when it's switched back).
 
 ### Side panel
 

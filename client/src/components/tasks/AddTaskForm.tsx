@@ -83,13 +83,18 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
               onChange={e => setIntervalDays(e.target.value)}
             />
           </label>
-          <label className={styles.inlineAddSeriesGroup} title="Number of tasks to create">
+          <label
+            className={styles.inlineAddSeriesGroup}
+            title={recurring ? 'Unlimited: a recurring task makes one occurrence at a time' : 'Number of tasks to create'}
+          >
             <span className={styles.inlineAddSeriesLabel}>×</span>
+            {/* A recurring task has no count: show ∞ in an inert, dimmed field (the typed
+                count is kept, so switching back to a fixed count restores it). */}
             <input
               className={styles.inlineAddNumber}
-              type="number"
+              type={recurring ? 'text' : 'number'}
               min={1}
-              value={count}
+              value={recurring ? '∞' : count}
               disabled={recurring}
               onChange={e => setCount(e.target.value)}
             />
