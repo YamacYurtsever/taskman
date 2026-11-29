@@ -76,32 +76,39 @@
   align-self: flex-start;
   flex-shrink: 0;
   gap: var(--sp);
-  margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--btn-w)) / 2);
+  margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--panel-btn-w)) / 2);
 }
 
 /* With a back button at the left, headers that center their content (task, settings)
    shorten their balancing left padding by this much — the button now fills that space,
    so the centerline stays put whether or not the button is shown. */
 .hasLeading {
-  --leading-w: calc(var(--btn-w) + var(--sp-md));
+  --leading-w: calc(var(--panel-btn-w) + var(--sp-md));
 }
 
 .closeBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--btn-w);
-  height: var(--btn-w);
+  width: var(--panel-btn-w);
+  height: var(--panel-btn-w);
   background: none;
   border: none;
   border-radius: var(--r-sm);
   color: var(--text-3);
-  font-size: var(--fs-sm);
+  font-size: var(--fs);
   cursor: pointer;
   line-height: 1;
   padding: 0;
   flex-shrink: 0;
   transition: color var(--animation-d-sm), background var(--animation-d-sm), transform var(--animation-d-sm);
+}
+
+/* The icons in these header buttons (back, breakdown/revert/spinner) — the ✕ is a glyph
+   sized by font-size above — kept in step with it. */
+.closeBtn svg {
+  width: var(--icon-w-btn);
+  height: var(--icon-w-btn);
 }
 
 .closeBtn:hover {
