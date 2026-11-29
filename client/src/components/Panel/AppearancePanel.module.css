@@ -8,7 +8,6 @@
 .row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-md);
   padding: var(--sp) var(--sp-sm);
 }
