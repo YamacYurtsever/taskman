@@ -455,6 +455,13 @@
   width: var(--icon-w-btn);
   height: var(--icon-w-btn);
   transform: rotate(-10deg);
+  transition: opacity var(--animation-d-sm);
+}
+
+/* The unpinned icon is drawn at half opacity (set on the SVG itself), which would leave
+   the hover color pale; bring it to full strength so hovering matches the pinned state. */
+.focusedMetaRow :global(.action-btn.pin:hover) svg {
+  opacity: 1;
 }
 
 .focusedTasks {
