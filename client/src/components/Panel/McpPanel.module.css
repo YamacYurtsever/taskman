@@ -19,7 +19,7 @@
 }
 
 .row + .row {
-  border-top: var(--border-w) solid var(--border);
+  border-top: var(--border-w) solid var(--divider);
 }
 
 .revoke {
@@ -42,7 +42,7 @@
   display: inline-flex;
   flex-shrink: 0;
   overflow: hidden;
-  border: var(--border-w) solid var(--border);
+  border: var(--border-w) solid var(--divider);
   border-radius: var(--r-sm);
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -55,7 +55,7 @@
 }
 
 .segment + .segment {
-  border-left: var(--border-w) solid var(--border);
+  border-left: var(--border-w) solid var(--divider);
 }
 
 .segmentOn {
