@@ -113,15 +113,14 @@
 }
 
 .checkboxLine input {
-  --checkbox-size: 13px;
   cursor: pointer;
   flex-shrink: 0;
   /* Form controls don't inherit font by default, which would skew the em math below. */
   font: inherit;
-  width: var(--checkbox-size);
-  height: var(--checkbox-size);
-  /* Center the box on the first line of text (line-height 1.6), not on the whole (possibly wrapped) item. */
-  margin: calc((1.6em - var(--checkbox-size)) / 2) 0 0;
+  width: var(--checkbox-w);
+  height: var(--checkbox-w);
+  /* Center the box on the first line of text, not on the whole (possibly wrapped) item. */
+  margin: calc((var(--desc-line-height) * 1em - var(--checkbox-w)) / 2) 0 0;
 }
 
 .link {

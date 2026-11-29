@@ -55,6 +55,8 @@
   --theme-w:           45px;
   --icon-w:            16px;
   --icon-w-btn:        16px;
+  --checkbox-w:        13px;
+  --desc-line-height:  1.6;
   --animation-d-sm:    0.12s;
   --animation-d-md:    0.2s;
   --animation-d-lg:    0.32s;
