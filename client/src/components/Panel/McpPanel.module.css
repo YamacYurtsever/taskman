@@ -24,6 +24,18 @@
   flex-shrink: 0;
 }
 
+/* Larger than the standard action-btn (which this overrides): the more specific selector
+   wins regardless of stylesheet order. */
+.row > .revoke {
+  width: var(--logo-w);
+  height: var(--logo-w);
+}
+
+.row > .revoke svg {
+  width: var(--icon-w-btn);
+  height: var(--icon-w-btn);
+}
+
 .name {
   flex: 1;
   min-width: 0;
