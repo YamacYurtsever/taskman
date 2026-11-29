@@ -69,10 +69,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Top of the header (it can be several lines tall), nudged down so it still sits on
-     the middle of a single-line title. */
+  /* Anchored to the top, then pushed down to center on the header's first line (a title
+     by default; a panel with a taller first line sets --header-first-line via the Panel
+     headerFirstLine prop). */
   align-self: flex-start;
-  margin-top: var(--sp-xs);
+  margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--btn-w)) / 2);
   width: var(--btn-w);
   height: var(--btn-w);
   background: none;

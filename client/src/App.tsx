@@ -325,6 +325,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               panelSize={panelSize}
               onResize={handlePanelResize}
               resizable={!isNarrow}
+              headerFirstLine={showingSettings ? 'calc(var(--theme-w) + 2 * var(--border-w))' : undefined}
               header={
                 showingSettings
                   ? (
