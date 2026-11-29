@@ -59,6 +59,6 @@
 }
 
 .segmentOn {
-  color: var(--text-1);
-  background: var(--active-bg);
+  color: var(--accent);
+  background: var(--accent-bg);
 }
