@@ -267,7 +267,7 @@ A task can recur: on completion it logs to the daysheet as usual, but it never e
 
 Markdown-style checkboxes inside a task's description, with a matching progress indicator on the task row. No schema change — descriptions remain a plain text field; checkbox state is encoded in the text itself as GitHub-style `- [ ]` / `- [x]` lines.
 
-`checkboxProgress()` / `CHECKBOX_LINE` in `client/src/lib/utils.ts` parse the description text; `TaskPanel.tsx`'s read-only view renders checkbox lines as live inputs (edit mode shows raw markdown); `TaskRow.tsx` shows a right-edge `--accent` fill bar proportional to checked/total.
+`checkboxProgress()` / `CHECKBOX_LINE` in `client/src/lib/utils.ts` parse the description text; `TaskPanel.tsx`'s read-only view renders checkbox lines as live inputs (edit mode shows raw markdown); `TaskRow.tsx` shows a right-edge fill bar proportional to checked/total, colored by the task's due state (red overdue, pink today, accent upcoming or no due date — the same color the flag border and due label use).
 
 Recurring tasks start each occurrence with a clean checklist: `_replace_with_next_occurrence` (on both complete and skip) runs the description through `reset_checkboxes` in `server/services/utils.py`, which rewrites `- [x]`/`- [X]` lines to `- [ ]` (same pattern as `CHECKBOX_LINE`) and leaves all other text alone.
 

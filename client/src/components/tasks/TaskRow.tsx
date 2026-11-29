@@ -39,7 +39,8 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
   };
   const dueInfo = task.due ? formatDue(task.due, data.today) : null;
   const progress = checkboxProgress(task.description);
-  const flagColorVar =
+  // Due-state color, shared by the flag border and the progress bar so they match the due label.
+  const dueColorVar =
     dueInfo?.cls === 'due-overdue'
       ? '--red'
       : dueInfo?.cls === 'due-today'
@@ -132,8 +133,8 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
     <div
       className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged)}
       style={
-        task.flagged && flagColorVar
-          ? ({ borderLeftColor: `var(${flagColorVar})` } as CSSProperties)
+        task.flagged && dueColorVar
+          ? ({ borderLeftColor: `var(${dueColorVar})` } as CSSProperties)
           : undefined
       }
       onContextMenu={e => {
@@ -239,7 +240,10 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
         <div className={styles.taskProgress} title={`${progress.done}/${progress.total} subtasks done`}>
           <div
             className={styles.taskProgressFill}
-            style={{ height: `${(progress.done / progress.total) * 100}%` }}
+            style={{
+              height: `${(progress.done / progress.total) * 100}%`,
+              ...(dueColorVar ? { background: `var(${dueColorVar})` } : {}),
+            }}
           />
         </div>
       )}
