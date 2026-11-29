@@ -46,6 +46,12 @@ const SkipIcon = (props: IconProps) => (
   </Icon>
 );
 
+const ArrowLeftIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M13 8H3M7 4L3 8l4 4" />
+  </Icon>
+);
+
 const ChevronLeftIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M10 12L6 8l4-4" />
@@ -228,6 +234,7 @@ export {
   DeleteIcon,
   ContinueIcon,
   SkipIcon,
+  ArrowLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   PlusIcon,

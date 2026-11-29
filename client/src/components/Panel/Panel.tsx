@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/utils';
-import { ChevronLeftIcon } from '../icons';
+import { ArrowLeftIcon } from '../icons';
 import styles from './Panel.module.css';
 
 export type PanelSize = number | 'full' | null;
@@ -107,7 +107,7 @@ const Panel = ({
         {onBack && (
           <div className={styles.headerLeading}>
             <button className={styles.closeBtn} onClick={onBack} title="Back">
-              <ChevronLeftIcon size={14} />
+              <ArrowLeftIcon size={14} />
             </button>
           </div>
         )}

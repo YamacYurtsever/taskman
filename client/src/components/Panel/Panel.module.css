@@ -79,12 +79,11 @@
   margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--btn-w)) / 2);
 }
 
-/* The back chevron. Its path only fills about a quarter of the icon box, so the box is
-   scaled up to make the glyph about as tall as the close button's ✕. */
+/* The back arrow, a little larger than the glyph-sized close button next to it. */
 .headerLeading svg {
   flex-shrink: 0; /* the button is only --btn-w wide, so it would otherwise squeeze the icon */
-  width: calc(var(--icon-w-btn) * 1.25);
-  height: calc(var(--icon-w-btn) * 1.25);
+  width: var(--icon-w-btn);
+  height: var(--icon-w-btn);
 }
 
 /* With a back button at the left, headers that center their content (task, settings)
