@@ -24,19 +24,19 @@ const AppearancePanelBody = ({ colors, onAccentChange, onPastChange, onTodayChan
   <div className={styles.content}>
     <div className={styles.row}>
       <ThemeToggle />
-      <span className={styles.name}>Dark mode</span>
+      <span className={styles.name}>Dark Mode</span>
     </div>
     <div className={styles.row}>
       <ColorSwatch color={colors.accent} cssVar="--accent" title="Future and accent color" onChange={onAccentChange} />
-      <span className={cx(styles.name, dueStyles['due-upcoming'])}>Future tasks</span>
+      <span className={cx(styles.name, dueStyles['due-upcoming'])}>Future Tasks</span>
     </div>
     <div className={styles.row}>
       <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
-      <span className={cx(styles.name, dueStyles['due-today'])}>Today tasks</span>
+      <span className={cx(styles.name, dueStyles['due-today'])}>Today Tasks</span>
     </div>
     <div className={styles.row}>
       <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />
-      <span className={cx(styles.name, dueStyles['due-overdue'])}>Past tasks</span>
+      <span className={cx(styles.name, dueStyles['due-overdue'])}>Past Tasks</span>
     </div>
   </div>
 );
