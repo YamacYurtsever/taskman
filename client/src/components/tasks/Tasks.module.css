@@ -458,10 +458,15 @@
   transition: opacity var(--animation-d-sm);
 }
 
-/* The unpinned icon is drawn at half opacity (set on the SVG itself), which would leave
-   the hover color pale; bring it to full strength so hovering matches the pinned state. */
-.focusedMetaRow :global(.action-btn.pin:hover) svg {
+/* Hovering previews the click. The unpinned icon is drawn at half opacity (set on the SVG
+   itself), so on hover it comes up to full strength, matching the pinned state it's about
+   to become; a pinned icon does the reverse and fades to the unpinned look. */
+.focusedMetaRow :global(.action-btn.pin):not(.pinBtnActive):hover svg {
   opacity: 1;
+}
+
+.focusedMetaRow .pinBtnActive:hover svg {
+  opacity: 0.5;
 }
 
 .focusedTasks {

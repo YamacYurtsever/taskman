@@ -237,7 +237,7 @@ The light/dark theme follows the browser's color scheme until the user toggles i
 |---|---|
 | `/` | Redirects to `/tasks` |
 | `/tasks` | Cards view (all lists, or one group via `?group=<id>`) with All / Week / Day filter pills |
-| `/list/:listId` | Focused view of one list (pending + completed; the count and a pin toggle sit in the header) |
+| `/list/:listId` | Focused view of one list (pending + completed; the count and a pin toggle sit in the header — hovering the pin previews the click: unpinned fills in, pinned fades) |
 | `/daysheet` | Day sheet with date navigation |
 | `/calendar` | Embedded Google Calendar |
 | `/login` | "Sign in with Google" (public) |
