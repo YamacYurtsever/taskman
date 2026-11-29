@@ -72,35 +72,39 @@ const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderP
     setBusy(false);
   };
 
+  const aiButton = canRevert ? (
+    <button
+      className={cx(styles.aiBtn, feedback && styles[feedback === 'error' ? 'aiError' : 'aiShake'])}
+      title="Revert to original"
+      disabled={busy}
+      onClick={revert}
+    >
+      {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <UndoIcon size={14} />}
+    </button>
+  ) : (
+    <button
+      className={cx(styles.aiBtn, feedback === 'nothing' && styles.aiShake, feedback === 'error' && styles.aiError)}
+      title={feedback === 'nothing' ? 'Nothing to organize' : 'Break down into subtasks (AI)'}
+      disabled={busy || hasPendingEdit || !task.description.trim()}
+      onClick={breakdown}
+    >
+      {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <BrainIcon size={14} />}
+    </button>
+  );
+
   return (
-    <>
-      <h2 className={styles.taskName}>{task.name}</h2>
-      <span className={styles.listName}>{list.name}</span>
-      {dueInfo && (
-        <span className={cx(styles.due, dueInfo.cls && dueStyles[dueInfo.cls])}>
-          {dueInfo.label}
-        </span>
-      )}
-      {aiEnabled && (canRevert ? (
-        <button
-          className={cx(styles.aiBtn, feedback && styles[feedback === 'error' ? 'aiError' : 'aiShake'])}
-          title="Revert to original"
-          disabled={busy}
-          onClick={revert}
-        >
-          {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <UndoIcon size={14} />}
-        </button>
-      ) : (
-        <button
-          className={cx(styles.aiBtn, feedback === 'nothing' && styles.aiShake, feedback === 'error' && styles.aiError)}
-          title={feedback === 'nothing' ? 'Nothing to organize' : 'Break down into subtasks (AI)'}
-          disabled={busy || hasPendingEdit || !task.description.trim()}
-          onClick={breakdown}
-        >
-          {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <BrainIcon size={14} />}
-        </button>
-      ))}
-    </>
+    <div className={styles.header}>
+      <div className={styles.headerCenter}>
+        <span className={styles.listName}>{list.name}</span>
+        <h2 className={styles.taskName}>{task.name}</h2>
+        {dueInfo && (
+          <span className={cx(styles.due, dueInfo.cls && dueStyles[dueInfo.cls])}>
+            {dueInfo.label}
+          </span>
+        )}
+      </div>
+      {aiEnabled && <div className={styles.headerAction}>{aiButton}</div>}
+    </div>
   );
 };
 

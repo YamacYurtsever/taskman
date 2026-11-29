@@ -1,6 +1,34 @@
+/* Header: list, title and due date form one centered block (empty left column, AI button
+   in the right column); the left padding balances the close button so the block is truly
+   centered in the panel. The side columns keep room for the button and let the title
+   truncate instead of pushing past the panel. */
+.header {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(var(--btn-w), 1fr) minmax(0, auto) minmax(var(--btn-w), 1fr);
+  align-items: center;
+  column-gap: var(--sp);
+  padding-left: calc(var(--btn-w) + var(--sp-md));
+}
+
+.headerCenter {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--sp-md);
+}
+
+.headerAction {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+}
+
 .listName {
   flex-shrink: 0;
-  margin-right: auto;
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
