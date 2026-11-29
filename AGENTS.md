@@ -359,7 +359,7 @@ A brain button in the task panel header turns a task's unorganized brainstorm te
 - [x] Server: `POST /api/task-breakdown` and `aiEnabled` in `/api/config`
 - [x] Frontend: header button (brain ⇄ revert) with loading, disabled, and hidden states; local undo store (`{before, after}` per task id, shown while the description equals `after`); types and `api.ts` updated; lint and build pass
 - [x] Docs: deploy README gains `ANTHROPIC_API_KEY` (the Information panel is still a placeholder, so its mention of the feature waits for that content)
-- [ ] Manual: paste a messy brainstorm, click the brain and confirm the checklist replaces it; edit a word or tick a box and confirm the button returns to the brain, then undo that edit and confirm Revert comes back; revert and confirm the original text is restored exactly and persists after refresh; confirm Revert survives a refresh but not a different browser; remove the key and confirm the button disappears; confirm a recurring task's next occurrence starts with the checklist unchecked
+- [x] Manual: paste a messy brainstorm, click the brain and confirm the checklist replaces it; edit a word or tick a box and confirm the button returns to the brain, then undo that edit and confirm Revert comes back; revert and confirm the original text is restored exactly and persists after refresh; confirm Revert survives a refresh but not a different browser; remove the key and confirm the button disappears; confirm a recurring task's next occurrence starts with the checklist unchecked
 
 ##### Future
 
