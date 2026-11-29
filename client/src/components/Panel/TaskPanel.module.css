@@ -107,7 +107,7 @@
 
 .checkboxLine {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--sp-sm);
   cursor: pointer;
 }
@@ -115,7 +115,8 @@
 .checkboxLine input {
   cursor: pointer;
   flex-shrink: 0;
-  align-self: center;
+  /* Center the box on the first line of text, not on the whole (possibly wrapped) item. */
+  margin: calc((1.6em - 13px) / 2) 0 0;
 }
 
 .link {
