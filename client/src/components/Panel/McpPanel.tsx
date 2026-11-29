@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { McpConnection } from '../../lib/types';
 import { cx } from '../../lib/utils';
+import { DeleteIcon } from '../icons';
 import styles from './McpPanel.module.css';
 
 // Permission levels, cumulative: each one includes the ones before it.
@@ -42,11 +43,11 @@ const McpPanelBody = () => {
         return (
           <div key={conn.id} className={styles.row}>
             <button
-              className={styles.revoke}
+              className={cx('action-btn del', styles.revoke)}
               title={`Revoke ${conn.clientName}`}
               onClick={() => revoke(conn)}
             >
-              R
+              <DeleteIcon />
             </button>
             <span className={styles.name}>{conn.clientName}</span>
             <span className={styles.level} title={LEVELS[level].label} aria-label={LEVELS[level].label}>

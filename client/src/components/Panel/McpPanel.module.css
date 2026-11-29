@@ -22,31 +22,8 @@
   border-top: var(--border-w) solid var(--border);
 }
 
-/* Revoke: a lighter chip that turns red on hover. */
 .revoke {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  width: var(--timeline-action-w);
-  height: var(--timeline-action-w);
-  padding: 0;
-  border: var(--border-w) solid var(--border);
-  border-radius: var(--r-sm);
-  background: var(--primary);
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  transition: color var(--animation-d-sm), background var(--animation-d-sm), border-color var(--animation-d-sm);
-}
-
-.revoke:hover {
-  border-color: var(--red);
-  background: var(--red-bg);
-  color: var(--red);
 }
 
 .name {
