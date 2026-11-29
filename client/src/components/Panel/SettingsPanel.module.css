@@ -22,6 +22,9 @@
 }
 
 .capsule > button {
+  /* Every button positioned, so they paint in DOM order: the accent button already is
+     (for its hidden color input) and would otherwise cover the next button's hairline. */
+  position: relative;
   flex: 1 0 auto;
   width: auto;
   min-width: var(--theme-w);
