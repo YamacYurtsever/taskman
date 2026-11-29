@@ -403,7 +403,7 @@ UI: a new **Appearance** view (paintbrush button, replacing the old accent swatc
 
 ##### Future
 
-- 3 colors, make sure back button is differnet from breadown revert button
+- make sure back button is differnet from breadown revert button
 - organize agents.md
 - Native calendar (or at least a visual wrapper)
 - Daysheet analytics - skip days with no daysheet entry
