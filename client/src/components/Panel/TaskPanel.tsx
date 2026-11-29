@@ -5,7 +5,7 @@ import { setPendingDraft, usePendingDraft } from '../../lib/descriptionDraft';
 import { CHECKBOX_LINE } from '../../lib/markdown';
 import type { Task, TaskList } from '../../lib/types';
 import { cx, formatDue } from '../../lib/utils';
-import { BrainIcon, UndoIcon } from '../icons';
+import { BrainIcon, SpinnerIcon, UndoIcon } from '../icons';
 import type { Action } from '../tasks/Tasks.shared';
 import dueStyles from '../tasks/DueDate.module.css';
 import { MarkdownSections } from './MarkdownSections';
@@ -19,20 +19,23 @@ type TaskPanelHeaderProps = {
   aiEnabled: boolean;
 };
 
-const NOTE_MS = 3000;
+const FEEDBACK_MS = 700;
+
+type Feedback = 'nothing' | 'error' | null;
 
 const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderProps) => {
   const dueInfo = task.due ? formatDue(task.due, today) : null;
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState('');
+  const [feedback, setFeedback] = useState<Feedback>(null);
   const [, refreshUndo] = useReducer((n: number) => n + 1, 0);
   const hasPendingEdit = usePendingDraft(task.id);
 
+  // Wordless result feedback: the button briefly shakes (and flashes red on error).
   useEffect(() => {
-    if (!note) return;
-    const timer = setTimeout(() => setNote(''), NOTE_MS);
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), FEEDBACK_MS);
     return () => clearTimeout(timer);
-  }, [note]);
+  }, [feedback]);
 
   // Revert is offered only while the description still equals the AI output.
   const undo = loadBreakdownUndo(task.id);
@@ -43,15 +46,15 @@ const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderP
     const res = await api.taskBreakdown(task.id);
 
     if (!res.ok) {
-      setNote(res.message);
+      setFeedback('error');
     } else if (!res.changed) {
-      setNote('Nothing to organize');
+      setFeedback('nothing');
     } else {
       saveBreakdownUndo(task.id, { before: task.description, after: res.description });
       const saved = await act(API.taskDescription, { taskId: task.id, description: res.description });
       if (!saved) {
         clearBreakdownUndo(task.id);
-        setNote('Could not save');
+        setFeedback('error');
       }
     }
 
@@ -64,7 +67,7 @@ const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderP
     setBusy(true);
     const saved = await act(API.taskDescription, { taskId: task.id, description: undo.before });
     if (saved) clearBreakdownUndo(task.id);
-    else setNote('Could not save');
+    else setFeedback('error');
     refreshUndo();
     setBusy(false);
   };
@@ -78,24 +81,23 @@ const TaskPanelHeader = ({ task, list, today, act, aiEnabled }: TaskPanelHeaderP
           {dueInfo.label}
         </span>
       )}
-      {note && <span className={styles.aiNote}>{note}</span>}
       {aiEnabled && (canRevert ? (
         <button
-          className={cx('action-btn', styles.aiBtn)}
+          className={cx(styles.aiBtn, feedback && styles[feedback === 'error' ? 'aiError' : 'aiShake'])}
           title="Revert to original"
           disabled={busy}
           onClick={revert}
         >
-          <UndoIcon size={14} />
+          {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <UndoIcon size={14} />}
         </button>
       ) : (
         <button
-          className={cx('action-btn', styles.aiBtn, busy && styles.aiBusy)}
-          title="Break down into subtasks (AI)"
+          className={cx(styles.aiBtn, feedback === 'nothing' && styles.aiShake, feedback === 'error' && styles.aiError)}
+          title={feedback === 'nothing' ? 'Nothing to organize' : 'Break down into subtasks (AI)'}
           disabled={busy || hasPendingEdit || !task.description.trim()}
           onClick={breakdown}
         >
-          <BrainIcon size={14} />
+          {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <BrainIcon size={14} />}
         </button>
       ))}
     </>

@@ -23,8 +23,7 @@
 }
 
 .aiBtn {
-  flex-shrink: 0;
-  align-self: center;
+  composes: closeBtn from './Panel.module.css';
 }
 
 .aiBtn:disabled {
@@ -33,28 +32,41 @@
 }
 
 .aiBtn:disabled:hover {
-  color: var(--text-2);
-  background: transparent;
+  color: var(--text-3);
+  background: none;
+  transform: none;
 }
 
-.aiBusy {
-  animation: aiPulse 1s ease-in-out infinite;
+/* Keep the busy button looking active (spinner) rather than dimmed. */
+.aiBtn:disabled:has(.spin) {
+  opacity: 1;
+  color: var(--text-1);
 }
 
-@keyframes aiPulse {
-  50% {
-    opacity: 0.35;
+.spin {
+  animation: aiSpin 0.8s linear infinite;
+}
+
+.aiShake {
+  animation: aiShake 0.4s ease-in-out;
+}
+
+.aiError {
+  animation: aiShake 0.4s ease-in-out;
+  color: var(--red);
+}
+
+@keyframes aiSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.aiNote {
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fs-sm);
-  color: var(--text-2);
+@keyframes aiShake {
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
 }
 
 .descriptionArea {
