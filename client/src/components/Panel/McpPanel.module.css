@@ -73,7 +73,7 @@
 }
 
 .segment {
-  padding: var(--sp-xs) var(--sp);
+  padding: var(--sp-sm) var(--sp-md);
   color: var(--text-3);
 }
 
