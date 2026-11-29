@@ -1,19 +1,9 @@
 .content {
-  composes: contentBox from './Panel.module.css';
-  display: flex;
-  flex-direction: column;
-  border: var(--border-w) solid transparent;
+  composes: listContent from './Panel.module.css';
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-md);
-  padding: var(--sp) var(--sp-sm);
-}
-
-.row + .row {
-  border-top: var(--border-w) solid var(--divider);
+  composes: listRow from './Panel.module.css';
 }
 
 /* Squared controls (theme toggle, color swatches) for list rows — the same small corner

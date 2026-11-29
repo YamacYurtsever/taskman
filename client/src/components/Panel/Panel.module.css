@@ -134,6 +134,34 @@
   text-align: center;
 }
 
+/* Divided list rows (Connected Agents, Appearance). Rows have no padding of their own:
+   the container's gap provides the space between them (so the first row is flush with
+   the panel's own padding), and a hairline is drawn in the middle of each gap. */
+.listContent {
+  composes: contentBox;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--sp));
+  border: var(--border-w) solid transparent;
+}
+
+.listRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-md);
+  min-height: var(--control-w);
+}
+
+.listRow + .listRow::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--sp) - var(--border-w) / 2);
+  border-top: var(--border-w) solid var(--divider);
+}
+
 /* Markdown "---" separators. */
 .contentBox hr {
   height: 0;

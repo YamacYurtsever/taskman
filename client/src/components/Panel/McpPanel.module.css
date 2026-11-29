@@ -1,23 +1,9 @@
 .content {
-  composes: contentBox from './Panel.module.css';
-  display: flex;
-  flex-direction: column;
-  border: var(--border-w) solid transparent;
+  composes: listContent from './Panel.module.css';
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp);
-  padding: var(--sp) var(--sp-sm);
-  /* Same row height as the Appearance rows (a --control-w control plus the same padding).
-     content-box so the padding adds to it, exactly as it does there. */
-  box-sizing: content-box;
-  min-height: var(--control-w);
-}
-
-.row + .row {
-  border-top: var(--border-w) solid var(--divider);
+  composes: listRow from './Panel.module.css';
 }
 
 .revoke {
