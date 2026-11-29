@@ -6,50 +6,61 @@
 
 .content {
   composes: contentBox from './Panel.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-sm);
   border: var(--border-w) solid transparent;
 }
 
-.intro {
-  margin: 0 0 var(--sp-md);
-  color: var(--text-2);
-}
-
-.connection {
+.row {
   display: flex;
   align-items: center;
   gap: var(--sp);
-  padding: var(--sp) 0;
-  border-top: var(--border-w) solid var(--border);
+  padding: calc(var(--sp-sm) + var(--sp-2xs));
+  background-color: var(--primary);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--r);
+  transition: border-color var(--animation-d-md);
 }
 
-.info {
-  flex: 1;
-  min-width: 0;
-}
-
-.name {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.meta {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
+.row:hover {
+  border-color: var(--text-3);
 }
 
 .revoke {
-  padding: var(--sp-sm) var(--sp);
-  border: var(--border-w) solid var(--border);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--fs-sm);
-  cursor: pointer;
-  transition: color var(--animation-d-sm), background var(--animation-d-sm);
+  flex-shrink: 0;
 }
 
 .revoke:hover {
   color: var(--red);
   background: var(--red-bg);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Permission level as three dots: read, write, delete. */
+.level {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sp-xs);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.dotOn {
+  background: var(--accent);
 }

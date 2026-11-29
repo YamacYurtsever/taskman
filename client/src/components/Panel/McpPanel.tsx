@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { McpConnection } from '../../lib/types';
+import { cx } from '../../lib/utils';
+import { DeleteIcon } from '../icons';
 import styles from './McpPanel.module.css';
 
-const PERMISSION_LABELS: Record<string, string> = {
-  read: 'Read only',
-  write: 'Read & write',
-  delete: 'Read, write & delete',
-};
+// Permission levels, cumulative: each one includes the ones before it.
+const LEVELS = [
+  { scope: 'read', label: 'Read' },
+  { scope: 'write', label: 'Read & write' },
+  { scope: 'delete', label: 'Read, write & delete' },
+];
 
-const permissionLabel = (scopes: string[]) =>
-  PERMISSION_LABELS[scopes.includes('delete') ? 'delete' : scopes.includes('write') ? 'write' : 'read'];
+const levelOf = (scopes: string[]) =>
+  Math.max(0, ...LEVELS.map((l, i) => (scopes.includes(l.scope) ? i : 0)));
 
-const McpPanelHeader = () => <h2 className={styles.title}>Connected agents</h2>;
+const McpPanelHeader = () => <h2 className={styles.title}>Connected Agents</h2>;
 
 const McpPanelBody = () => {
   const [connections, setConnections] = useState<McpConnection[] | null>(null);
@@ -34,23 +37,27 @@ const McpPanelBody = () => {
 
   return (
     <div className={styles.content}>
-      <p className={styles.intro}>
-        AI agents connected through the MCP connector at <code>{window.location.origin}/mcp</code>.
-        Revoking signs the agent out immediately.
-      </p>
-      {connections === null && <p>Loading...</p>}
       {connections?.length === 0 && <div className="empty">No agents connected</div>}
-      {connections?.map(conn => (
-        <div key={conn.id} className={styles.connection}>
-          <div className={styles.info}>
-            <div className={styles.name}>{conn.clientName}</div>
-            <div className={styles.meta}>
-              {permissionLabel(conn.scopes)} · connected {new Date(conn.createdAt).toLocaleDateString()}
-            </div>
+      {connections?.map(conn => {
+        const level = levelOf(conn.scopes);
+        return (
+          <div key={conn.id} className={styles.row}>
+            <button
+              className={cx('action-btn', styles.revoke)}
+              title={`Revoke ${conn.clientName}`}
+              onClick={() => revoke(conn)}
+            >
+              <DeleteIcon />
+            </button>
+            <span className={styles.name}>{conn.clientName}</span>
+            <span className={styles.level} title={LEVELS[level].label} aria-label={LEVELS[level].label}>
+              {LEVELS.map((l, i) => (
+                <span key={l.scope} className={cx(styles.dot, i <= level && styles.dotOn)} />
+              ))}
+            </span>
           </div>
-          <button className={styles.revoke} onClick={() => revoke(conn)}>Revoke</button>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
