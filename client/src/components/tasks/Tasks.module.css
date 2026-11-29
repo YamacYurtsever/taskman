@@ -649,12 +649,9 @@
   outline: none;
 }
 
-/* Not applicable (e.g. the count of a recurring task): clearly inert, not just greyed. */
+/* Not applicable (e.g. the count of a recurring task): dimmed and uneditable. */
 .inlineAddNumber:disabled {
-  border-style: dashed;
-  border-color: var(--divider);
-  color: var(--text-3);
-  opacity: 0.7;
+  opacity: 0.5;
   cursor: not-allowed;
   text-align: center;
 }
