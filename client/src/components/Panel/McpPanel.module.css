@@ -16,8 +16,34 @@
   display: flex;
   align-items: center;
   gap: var(--sp);
-  padding: var(--sp-sm) var(--sp-sm) var(--sp-sm) 0;
-  border-radius: var(--r);
+  padding: var(--sp-sm) 0;
+}
+
+/* Revoke: a lighter chip that turns red on hover. */
+.revoke {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--timeline-action-w);
+  height: var(--timeline-action-w);
+  padding: 0;
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--primary);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--animation-d-sm), background var(--animation-d-sm), border-color var(--animation-d-sm);
+}
+
+.revoke:hover {
+  border-color: var(--red);
+  background: var(--red-bg);
+  color: var(--red);
 }
 
 .name {
@@ -31,19 +57,13 @@
   line-height: 1;
 }
 
-.name::before {
-  content: '•';
-  margin-right: var(--sp);
-  color: var(--text-3);
-}
-
 /* One capsule, three segments split by separators: Read | Write | eXecute-delete. */
 .level {
   display: inline-flex;
   flex-shrink: 0;
   overflow: hidden;
   border: var(--border-w) solid var(--border);
-  border-radius: var(--r-full);
+  border-radius: var(--r-sm);
   font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1;
@@ -61,13 +81,4 @@
 .segmentOn {
   color: var(--accent);
   background: var(--accent-bg);
-}
-
-.revoke {
-  flex-shrink: 0;
-}
-
-.revoke:hover {
-  color: var(--red);
-  background: var(--red-bg);
 }
