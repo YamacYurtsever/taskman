@@ -11,7 +11,7 @@
 }
 
 /* One bordered capsule; buttons are separated by hairlines. On one line it is a compact
-   pill (radius = half a row, the same shape as the topbar pills). */
+   bar with the same corner radius as the task containers. */
 .capsule {
   display: grid;
   grid-auto-flow: column;
@@ -19,7 +19,7 @@
   width: fit-content;
   overflow: hidden;
   border: var(--border-w) solid var(--divider);
-  border-radius: calc(var(--theme-w) / 2 + var(--border-w));
+  border-radius: var(--r);
 }
 
 .capsule > button {
