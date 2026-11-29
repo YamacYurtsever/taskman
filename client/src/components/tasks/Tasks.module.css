@@ -650,12 +650,11 @@
 }
 
 /* Not applicable (e.g. the count of a recurring task): the box stays fully visible, just
-   uneditable — a muted, centered value on a light fill. */
+   uneditable — a muted value, left-aligned like the number it replaces, on a light fill. */
 .inlineAddNumber:disabled {
   background: var(--primary-bg);
   color: var(--text-3);
   cursor: not-allowed;
-  text-align: center;
 }
 
 .inlineAddNumber:disabled::placeholder {
