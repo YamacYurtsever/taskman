@@ -31,21 +31,23 @@ const SettingsPanelHeader = ({
   const toggle = (next: SettingsView) => onSelectView(view === next ? null : next);
 
   return (
-    <div className={styles.row}>
-      <InfoButton active={view === 'info'} onClick={() => toggle('info')} />
-      <McpButton active={view === 'agents'} onClick={() => toggle('agents')} />
-      <SoundToggle />
-      <ThemeToggle />
-      <AccentPicker accentColor={accentColor} onChange={onAccentColorChange} />
-      <button
-        className={themeStyles.themeToggle}
-        title="Sign out"
-        onClick={() => {
-          if (confirm('Sign out?')) onLogout();
-        }}
-      >
-        <SignOutIcon />
-      </button>
+    <div className={styles.header}>
+      <div className={styles.capsule}>
+        <InfoButton active={view === 'info'} onClick={() => toggle('info')} />
+        <McpButton active={view === 'agents'} onClick={() => toggle('agents')} />
+        <SoundToggle />
+        <ThemeToggle />
+        <AccentPicker accentColor={accentColor} onChange={onAccentColorChange} />
+        <button
+          className={themeStyles.themeToggle}
+          title="Sign out"
+          onClick={() => {
+            if (confirm('Sign out?')) onLogout();
+          }}
+        >
+          <SignOutIcon />
+        </button>
+      </div>
     </div>
   );
 };

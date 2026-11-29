@@ -1,11 +1,39 @@
-.row {
+/* Centers the capsule in the header, offset by the close button so it's truly centered. */
+.header {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   align-self: center;
-  gap: var(--sp);
-  /* Balances the close button on the right so the row is truly centered. */
-  margin-left: calc(var(--btn-w) + var(--sp-md));
+  padding-left: calc(var(--btn-w) + var(--sp-md));
+}
+
+/* One bordered capsule; buttons are separated by hairlines. It stays compact when it
+   fits on a line and wraps when it doesn't — each wrapped line then stretches to fill
+   the capsule, so there are never ragged gaps. */
+.capsule {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: var(--border-w) solid var(--divider);
+  border-radius: var(--r);
+}
+
+.capsule > button {
+  flex: 1 0 auto;
+  width: auto;
+  min-width: var(--theme-w);
+  height: var(--theme-w);
+  border: 0;
+  border-radius: 0;
+  background: var(--primary);
+  /* Left and top hairlines; the capsule's overflow clips the outer-edge ones, so only
+     the lines between buttons (and between wrapped rows) remain. */
+  box-shadow: -1px 0 0 var(--divider), 0 -1px 0 var(--divider);
+}
+
+.capsule > button:focus-visible {
+  outline-offset: calc(var(--outline-w) * -1);
 }

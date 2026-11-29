@@ -23,6 +23,7 @@ import { useAppData } from './hooks/useAppData';
 import { useIsMobile } from './hooks/useIsMobile';
 import { useIsNarrow } from './hooks/useIsNarrow';
 import { api, setUnauthorizedHandler } from './lib/api';
+import { applyAccent } from './lib/theme';
 import type { StateResponse, Task, TaskFilter } from './lib/types';
 import { cx, MSG } from './lib/utils';
 import { CalendarView } from './views/CalendarView';
@@ -127,6 +128,11 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   } = useAppData();
   const isMobile = useIsMobile();
   const isNarrow = useIsNarrow();
+
+  // Applied here (always mounted) rather than in the settings controls.
+  useEffect(() => {
+    applyAccent(accentColor);
+  }, [accentColor]);
 
   const handlePanelResize = useCallback((size: PanelSize) => {
     setPanelSize(size);

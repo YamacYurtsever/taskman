@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import themeStyles from './ThemeToggle.module.css';
 import styles from './AccentPicker.module.css';
 
@@ -9,23 +9,8 @@ type AccentPickerProps = {
 
 const DEFAULT_ACCENT = '#5b6cff';
 
-const applyAccent = (color: string | null) => {
-  const root = document.documentElement;
-  if (color) {
-    root.style.setProperty('--accent', color);
-    root.style.setProperty('--accent-bg', `${color}1a`);
-  } else {
-    root.style.removeProperty('--accent');
-    root.style.removeProperty('--accent-bg');
-  }
-};
-
 const AccentPicker = ({ accentColor, onChange }: AccentPickerProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    applyAccent(accentColor);
-  }, [accentColor]);
 
   return (
     <button

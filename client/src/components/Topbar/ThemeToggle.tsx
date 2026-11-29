@@ -1,24 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { applyTheme, getStoredTheme } from '../../lib/theme';
+import type { Theme } from '../../lib/theme';
 import styles from './ThemeToggle.module.css';
 
-type Theme = 'light' | 'dark';
-
-const getInitialTheme = (): Theme => {
-  const saved = localStorage.getItem('theme') as Theme | null;
-  return saved ?? 'light';
-};
-
 const ThemeToggle = () => {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [theme, setTheme] = useState<Theme>(getStoredTheme);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggle = () =>
-    setTheme(t => (t === 'dark' ? 'light' : 'dark'));
+  const toggle = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    setTheme(next);
+  };
 
   return (
     <button
