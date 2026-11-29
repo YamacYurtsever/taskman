@@ -374,8 +374,8 @@ Tradeoff: settings and the task panel now share the one side panel, so opening s
 
 ##### Future
 
+- Back button on the panel
 - Native calendar (or at least a visual wrapper)
 - Daysheet analytics - skip days with no daysheet entry
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?
 - Drag and drop to move tasks in group view?
-- Back button on the panel

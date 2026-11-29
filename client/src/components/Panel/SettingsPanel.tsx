@@ -37,7 +37,13 @@ const SettingsPanelHeader = ({
       <SoundToggle />
       <ThemeToggle />
       <AccentPicker accentColor={accentColor} onChange={onAccentColorChange} />
-      <button className={themeStyles.themeToggle} title="Sign out" onClick={onLogout}>
+      <button
+        className={themeStyles.themeToggle}
+        title="Sign out"
+        onClick={() => {
+          if (confirm('Sign out?')) onLogout();
+        }}
+      >
         <SignOutIcon />
       </button>
     </div>
