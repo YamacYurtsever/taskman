@@ -217,8 +217,8 @@
 }
 
 .taskCheck:hover {
-  border-color: var(--accent);
-  background: var(--accent-bg);
+  border-color: var(--due-color, var(--accent));
+  background: var(--due-bg, var(--accent-bg));
 }
 
 .taskRow.done .taskCheck {
@@ -272,6 +272,13 @@
 
 .taskRow:hover .taskRight {
   opacity: 1;
+}
+
+/* --due-color / --due-bg are set per row from its due state (not on done rows, which
+   fall back to the accent), so every button hovers in the same color as the due label. */
+.taskRow :global(.action-btn):hover {
+  color: var(--due-color, var(--accent));
+  background: var(--due-bg, var(--accent-bg));
 }
 
 /* action-btn is global; scope opacity toggle here */

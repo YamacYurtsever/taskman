@@ -39,7 +39,8 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
   };
   const dueInfo = task.due ? formatDue(task.due, data.today) : null;
   const progress = checkboxProgress(task.description);
-  // Due-state color, shared by the flag border and the progress bar so they match the due label.
+  // Due-state color, shared by the flag border, the progress bar and the button
+  // hovers so they all match the due label.
   const dueColorVar =
     dueInfo?.cls === 'due-overdue'
       ? '--red'
@@ -48,6 +49,12 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
         : dueInfo?.cls === 'due-upcoming'
           ? '--accent'
           : null;
+  const rowStyle: CSSProperties = {
+    ...(dueColorVar && !task.doneAt
+      ? ({ '--due-color': `var(${dueColorVar})`, '--due-bg': `var(${dueColorVar}-bg)` } as CSSProperties)
+      : {}),
+    ...(task.flagged && dueColorVar ? { borderLeftColor: `var(${dueColorVar})` } : {}),
+  };
 
   const saveEdit = async () => {
     const newName = name.trim();
@@ -132,11 +139,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
   return (
     <div
       className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged)}
-      style={
-        task.flagged && dueColorVar
-          ? ({ borderLeftColor: `var(${dueColorVar})` } as CSSProperties)
-          : undefined
-      }
+      style={rowStyle}
       onContextMenu={e => {
         e.preventDefault();
         act(API.flagTask, { taskId: task.id, flagged: !task.flagged });
