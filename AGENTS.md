@@ -226,7 +226,7 @@ One persistent `<Panel>` shell (`components/Panel/Panel.tsx`) is rendered by `Ap
 
 ### Settings
 
-The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle, export, and sign-out (with a confirm). Export (`ExportButton`) just points the browser at `GET /api/export`, which answers with a JSON attachment, so there is no client logic. It is compact and centered when it fits on a line, and below 226px a container query wraps it into rows of up to three whose buttons grow to fill (six buttons make two even rows; revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; pressing the view already showing does nothing, and opening settings from the gear starts on Information, so a view is always selected.
+The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle, export, and sign-out (with a confirm). Export (`ExportButton`) just points the browser at `GET /api/export`, which answers with a JSON attachment, so there is no client logic. It is compact and centered when it fits on a line, and when the buttons don't fit the width the header has, `SettingsPanelHeader` measures it (a `ResizeObserver`; button width from `--theme-w`, the count from the DOM, nothing hardcoded) and switches to an even grid over the fewest rows that fit (six buttons with room for five make two rows of three, never five and one). Clicking a view shows its body below and highlights the button; pressing the view already showing does nothing, and opening settings from the gear starts on Information, so a view is always selected.
 
 Tradeoff: settings and tasks share the one side panel, so opening settings replaces an open task (and vice versa).
 
@@ -352,9 +352,10 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 
 ---
 
-## Future
+### Future
 
 - Daysheet analytics - skip days with no daysheet entry
 - Native calendar (or at least a visual wrapper)
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?
 - Mobile improvements, seperate app, offline use, apple liquid glass integration
+- Get users

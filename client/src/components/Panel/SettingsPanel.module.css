@@ -1,5 +1,5 @@
-/* Centers the capsule in the header, offset by the close button so it's truly centered.
-   Also the size container the capsule's layout switch below is measured against. */
+/* Centers the capsule in the header, offset by the close button so it's truly centered. The
+   header is what SettingsPanelHeader measures to decide whether the capsule wraps. */
 .header {
   flex: 1;
   min-width: 0;
@@ -10,7 +10,6 @@
      left) so the capsule sits on the panel's centerline. */
   padding-left: max(0px, calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px)));
   padding-right: max(0px, calc(var(--leading-w, 0px) - var(--panel-btn-w) - var(--sp-md)));
-  container-type: inline-size;
 }
 
 /* One bordered capsule; buttons are separated by hairlines. On one line it is a compact
@@ -44,18 +43,11 @@
   outline-offset: calc(var(--outline-w) * -1);
 }
 
-/* Too narrow for one line (six buttons plus the borders): wrap into rows of up to three,
-   and let each row's buttons grow to share its full width, so a short last row has no
-   empty cell. (Revisit the 226px and the 30% basis if the button count changes; at the
-   minimum panel width the capsule still fits on one line.) */
-@container (max-width: 226px) {
-  .capsule {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
-  .capsule > button {
-    flex: 1 0 30%;
-  }
+/* Wrapped (SettingsPanelHeader found the buttons don't fit on one line): an even grid with the
+   column count it measured, the buttons stretching to fill each row. */
+.capsuleWrapped {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(var(--capsule-cols), 1fr);
+  width: 100%;
 }
