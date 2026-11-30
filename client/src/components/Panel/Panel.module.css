@@ -189,32 +189,45 @@
   font-weight: 600;
 }
 
-/* Divided list rows (Connected Agents, Appearance). Rows have no padding of their own:
-   the container's gap provides the space between them (so the first row is flush with
-   the panel's own padding), and a hairline is drawn in the middle of each gap. */
+/* The list pages (settings, Connected Agents, Appearance): light bordered groups of rows
+   straight on the panel (no textured box), capped in width and centered so the rows don't
+   stretch across a wide or full-width panel. */
 .listContent {
-  composes: contentBox;
+  width: 100%;
+  max-width: var(--list-max-w);
+  min-height: 0;
+  margin: 0 auto;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: calc(2 * var(--sp));
-  border: var(--border-w) solid transparent;
+  gap: var(--sp-md);
+  color: var(--text-1);
+  font-size: var(--fs);
+}
+
+/* A group of rows: one light bordered box (the --primary "pill" look), hairlines between its
+   rows. The settings list, Connected Agents and Appearance all use it. */
+.listGroup {
+  overflow: hidden;
+  border: var(--border-w) solid var(--divider);
+  border-radius: var(--r);
+  background: var(--primary);
 }
 
 .listRow {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--sp-md);
-  min-height: var(--control-w);
+  gap: var(--sp);
+  min-height: var(--theme-w);
+  padding: 0 var(--sp-md);
+  background: var(--primary);
 }
 
-.listRow + .listRow::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(-1 * var(--sp) - var(--border-w) / 2);
-  border-top: var(--border-w) solid var(--divider);
+/* The hairline between rows is the next row's top shadow; every row is positioned so it
+   paints over the row before it. */
+.listRow + .listRow {
+  box-shadow: 0 -1px 0 var(--divider);
 }
 
 /* Markdown "---" separators. */

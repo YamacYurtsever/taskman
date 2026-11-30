@@ -2,6 +2,10 @@
   composes: listContent from './Panel.module.css';
 }
 
+.group {
+  composes: listGroup from './Panel.module.css';
+}
+
 .row {
   composes: listRow from './Panel.module.css';
 }

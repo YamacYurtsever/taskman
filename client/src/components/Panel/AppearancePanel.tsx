@@ -27,21 +27,23 @@ const AppearancePanelBody = ({ colors, onAccentChange, onPastChange, onTodayChan
 
   return (
     <div className={styles.content}>
-      <div className={styles.row}>
-        <ThemeToggle />
-        <span className={styles.name}>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
-      </div>
-      <div className={styles.row}>
-        <ColorSwatch color={colors.accent} cssVar="--accent" title="Future and accent color" onChange={onAccentChange} />
-        <span className={cx(styles.name, dueStyles['due-upcoming'])}>Future Tasks</span>
-      </div>
-      <div className={styles.row}>
-        <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
-        <span className={cx(styles.name, dueStyles['due-today'])}>Today's Tasks</span>
-      </div>
-      <div className={styles.row}>
-        <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />
-        <span className={cx(styles.name, dueStyles['due-overdue'])}>Past Tasks</span>
+      <div className={styles.group}>
+        <div className={styles.row}>
+          <ThemeToggle />
+          <span className={styles.name}>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+        </div>
+        <div className={styles.row}>
+          <ColorSwatch color={colors.accent} cssVar="--accent" title="Future and accent color" onChange={onAccentChange} />
+          <span className={cx(styles.name, dueStyles['due-upcoming'])}>Future Tasks</span>
+        </div>
+        <div className={styles.row}>
+          <ColorSwatch color={colors.today} cssVar="--due-today" title="Today color" onChange={onTodayChange} />
+          <span className={cx(styles.name, dueStyles['due-today'])}>Today's Tasks</span>
+        </div>
+        <div className={styles.row}>
+          <ColorSwatch color={colors.past} cssVar="--due-past" title="Past due color" onChange={onPastChange} />
+          <span className={cx(styles.name, dueStyles['due-overdue'])}>Past Tasks</span>
+        </div>
       </div>
     </div>
   );

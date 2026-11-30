@@ -12,7 +12,7 @@ type ColorSwatchProps = {
   onChange: (color: string | null) => void;
 };
 
-// A round swatch of one configurable color. Click opens the native color picker;
+// A squarish swatch of one configurable color. Click opens the native color picker;
 // right-click resets to the default.
 const ColorSwatch = ({ color, cssVar, title, onChange }: ColorSwatchProps) => {
   const inputRef = useRef<HTMLInputElement>(null);

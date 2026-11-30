@@ -3,9 +3,10 @@
 }
 
 .swatch {
-  width: var(--icon-w-btn);
-  height: var(--icon-w-btn);
-  border-radius: 50%;
+  /* About the size of the row's other icons, so it reads as a control and not a banner. */
+  width: calc(var(--icon-w) + 2px);
+  height: calc(var(--icon-w) + 2px);
+  border-radius: var(--r-sm);
   border: var(--border-w) solid var(--border);
   pointer-events: none;
 }

@@ -36,28 +36,32 @@ const McpPanelBody = () => {
   return (
     <div className={styles.content}>
       {connections?.length === 0 && <div className="empty">No agents connected</div>}
-      {connections?.map(conn => {
-        const level = levelOf(conn.scopes);
-        return (
-          <div key={conn.id} className={styles.row}>
-            <button
-              className={cx('action-btn del', styles.revoke)}
-              title={`Revoke ${conn.clientName}`}
-              onClick={() => revoke(conn)}
-            >
-              <DeleteIcon />
-            </button>
-            <span className={styles.name}>{conn.clientName}</span>
-            <span className={styles.level} title={LEVELS[level].label} aria-label={LEVELS[level].label}>
-              {LEVELS.map((l, i) => (
-                <span key={l.scope} className={cx(styles.segment, i <= level && styles.segmentOn)}>
-                  {l.letter}
+      {!!connections?.length && (
+        <div className={styles.group}>
+          {connections.map(conn => {
+            const level = levelOf(conn.scopes);
+            return (
+              <div key={conn.id} className={styles.row}>
+                <button
+                  className={cx('action-btn del', styles.revoke)}
+                  title={`Revoke ${conn.clientName}`}
+                  onClick={() => revoke(conn)}
+                >
+                  <DeleteIcon />
+                </button>
+                <span className={styles.name}>{conn.clientName}</span>
+                <span className={styles.level} title={LEVELS[level].label} aria-label={LEVELS[level].label}>
+                  {LEVELS.map((l, i) => (
+                    <span key={l.scope} className={cx(styles.segment, i <= level && styles.segmentOn)}>
+                      {l.letter}
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </span>
-          </div>
-        );
-      })}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

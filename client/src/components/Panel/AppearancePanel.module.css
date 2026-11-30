@@ -2,23 +2,31 @@
   composes: listContent from './Panel.module.css';
 }
 
+.group {
+  composes: listGroup from './Panel.module.css';
+}
+
 .row {
   composes: listRow from './Panel.module.css';
 }
 
-/* Squared controls (theme toggle, color swatches) for list rows — the same small corner
-   radius as the other list components. */
+/* The row's controls (theme toggle, color swatches) have no box of their own now that the
+   group is bordered: just the icon or the color, with the shared hover tile behind it. */
 .row > button {
-  width: var(--control-w);
-  height: var(--control-w);
+  /* Just bigger than the 18px swatch, so the text isn't pushed far from it; the negative
+     margin lines the swatch's left edge up with the icons in the other list pages. */
+  width: calc(var(--icon-w) + 2 * var(--sp-sm));
+  height: calc(var(--icon-w) + 2 * var(--sp-sm));
+  margin-left: calc(1px - var(--sp-sm));
   flex-shrink: 0;
+  border-color: transparent;
   border-radius: var(--r-sm);
+  background: transparent;
 }
 
-/* The color circle inside a swatch grows with its button. */
-.row > button > span {
-  width: 50%;
-  height: 50%;
+.row > button:hover {
+  border-color: transparent;
+  background: var(--primary-bg);
 }
 
 .name {

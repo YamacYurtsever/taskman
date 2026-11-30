@@ -1,53 +1,80 @@
-/* Centers the capsule in the header, offset by the close button so it's truly centered. The
-   header is what SettingsPanelHeader measures to decide whether the capsule wraps. */
-.header {
+/* The settings page's title, centered on the panel like the schedule's: the padding balances
+   the buttons on either side (back/forward at the left, brain and ✕ at the right). */
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
   min-width: 0;
-  display: flex;
-  justify-content: center;
-  align-self: center;
-  /* Pad whichever side is narrower (the ✕ at the right vs the back/forward group at the
-     left) so the capsule sits on the panel's centerline. */
+  min-height: var(--header-first-line);
   padding-left: max(0px, calc(var(--trailing-w) - var(--leading-w, 0px)));
   padding-right: max(0px, calc(var(--leading-w, 0px) - var(--trailing-w)));
+  font-size: var(--fs-lg);
+  font-weight: 700;
 }
 
-/* One bordered capsule; buttons are separated by hairlines. On one line it is a compact
-   bar with the same corner radius as the task containers. */
-.capsule {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--theme-w);
-  width: fit-content;
-  overflow: hidden;
-  border: var(--border-w) solid var(--divider);
-  border-radius: var(--r);
+/* The list: groups of labelled rows, each group one bordered box with hairlines between its
+   rows. */
+.menu {
+  composes: listContent from './Panel.module.css';
 }
 
-.capsule > button {
-  /* Every button positioned, so they paint in DOM order: the accent button already is
-     (for its hidden color input) and would otherwise cover the next button's hairline. */
+.menuGroup {
+  composes: listGroup from './Panel.module.css';
+}
+
+.menuRow {
   position: relative;
-  width: auto;
-  min-width: 0;
-  height: var(--control-w);
+  width: 100%;
+  min-height: var(--theme-w);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-md);
+  padding: 0 var(--sp-md);
   border: 0;
   border-radius: 0;
   background: var(--primary);
-  /* Left and top hairlines; the capsule's overflow clips the outer-edge ones, so only
-     the lines between buttons (and between rows) remain. */
-  box-shadow: -1px 0 0 var(--divider), 0 -1px 0 var(--divider);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--animation-d-sm);
 }
 
-.capsule > button:focus-visible {
+/* The hairline between rows is the next row's top shadow; every row is positioned so it
+   paints over the row before it. */
+.menuRow + .menuRow {
+  box-shadow: 0 -1px 0 var(--divider);
+}
+
+/* The shared hover tile. */
+.menuRow:hover {
+  background: var(--primary-bg);
+}
+
+.menuRow:focus-visible {
   outline-offset: calc(var(--outline-w) * -1);
 }
 
-/* Wrapped (SettingsPanelHeader found the buttons don't fit on one line): an even grid with the
-   column count it measured, the buttons stretching to fill each row. */
-.capsuleWrapped {
-  grid-auto-flow: row;
-  grid-auto-columns: auto;
-  grid-template-columns: repeat(var(--capsule-cols), 1fr);
-  width: 100%;
+.menuIcon {
+  display: flex;
+  color: var(--text-2);
+}
+
+.menuIcon svg {
+  width: var(--icon-w);
+  height: var(--icon-w);
+}
+
+.menuLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.menuTrailing {
+  display: flex;
+  align-items: center;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
 }

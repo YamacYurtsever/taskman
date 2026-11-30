@@ -414,11 +414,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               header={
                 showingSettings
                   ? (
-                      <SettingsPanelHeader
-                        view={displayedSettingsView}
-                        onSelectView={selectSettingsView}
-                        onLogout={handleLogout}
-                      />
+                      <SettingsPanelHeader view={displayedSettingsView} />
                     )
                   : showingDayCalendar
                     ? <DayCalendarPanelHeader />
@@ -441,6 +437,8 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                 ? (
                     <SettingsPanelBody
                       view={displayedSettingsView}
+                      onSelectView={selectSettingsView}
+                      onLogout={handleLogout}
                       colors={{ accent: accentColor, past: pastColor, today: todayColor }}
                       onAccentChange={setAccentColor}
                       onPastChange={color => setDueColor('past', color)}
