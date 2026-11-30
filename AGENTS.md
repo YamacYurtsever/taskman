@@ -192,7 +192,7 @@ CSS gotchas learned the hard way:
 
 ### Task rows and cards
 
-`TaskRow` shows the name, a due label, a description icon, a right-edge progress bar for checklist completion, and a flag border. The due label, flag border, progress bar, and every button's hover all use the task's due-state color (past, today, or future/accent), set per row as `--due-color` / `--due-bg`; completed rows stay on the accent. The row also hosts the recurring marker, a skip button (recurring, non-done rows only, behind `confirm()`), and the edit/move/duplicate/delete actions. `AddTaskForm` has single and batch modes; recurring mode (the ∞ toggle) lives in the batch row, where the count field stays as a visible box but becomes uneditable with a muted en dash (`–`) placeholder, since a recurring task has no count (it must remain `type="number"`: a `type="text"` input in the add row matches the borderless `.inlineAdd input[type=text]` rule and loses its box; the typed count is kept for when it's switched back).
+`TaskRow` shows the name, a due label, a description icon, a right-edge progress bar for checklist completion, and a flag border. The due label, flag border, progress bar, and every button's hover all use the task's due-state color (past, today, or future/accent), set per row as `--due-color` / `--due-bg`; completed rows stay on the accent. The row also hosts the recurring marker, a skip button (recurring, non-done rows only, behind `confirm()`), and the edit/move/duplicate/delete actions. `AddTaskForm` has single and batch modes (the batch row's ↻ cell has the same width and divider as the stack toggle above it, so the two rows line up column for column, as the + and ∞ buttons do on the right); recurring mode (the ∞ toggle) lives in the batch row, where the count field stays as a visible box but becomes uneditable with a muted em dash (`—`) placeholder, since a recurring task has no count (it must remain `type="number"`: a `type="text"` input in the add row matches the borderless `.inlineAdd input[type=text]` rule and loses its box; the typed count is kept for when it's switched back).
 
 ### Side panel
 
@@ -344,7 +344,7 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 
 ## Future
 
-- Drag and drop to move tasks between lists in group view?
+- Drag and drop to move tasks between lists in group view
 - Daysheet analytics - skip days with no daysheet entry
 - Native calendar (or at least a visual wrapper)
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?

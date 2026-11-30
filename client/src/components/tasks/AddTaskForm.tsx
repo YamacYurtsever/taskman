@@ -74,7 +74,7 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
       {mode === 'batch' && (
         <div className={styles.inlineAddSeriesRow}>
           <label className={styles.inlineAddSeriesGroup} title="Days between each task">
-            <span className={styles.inlineAddSeriesLabel}>↻</span>
+            <span className={cx(styles.inlineAddSeriesLabel, styles.inlineAddSeriesLead)}>↻</span>
             <input
               className={styles.inlineAddNumber}
               type="number"
