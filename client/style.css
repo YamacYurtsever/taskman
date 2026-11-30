@@ -38,7 +38,9 @@
   --nav-indent:   15px;
   --main-padding: 20px;
   --date-input-w: 130px;
-  --inline-date-w: 120px;
+  /* Task date fields: just wide enough for the date text (about 72px at the field's font
+     size, measured in Chrome; Chrome's field-sizing: content leaves ~15px of slack). */
+  --date-field-w: 5.9em;
   --date-nav-btn-w: 30px;
   --date-nav-label-w: 100px;
   --timeline-time-w: 40px;

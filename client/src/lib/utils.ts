@@ -10,6 +10,17 @@ const MS_PER_DAY = 86_400_000;
 // Weekdays are numbered 0 (Monday) to 6 (Sunday), as on the server.
 const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+// Opens the browser's date picker when the date text itself is clicked (the native calendar
+// icon is hidden). showPicker is missing in older browsers and throws without a user
+// gesture, so it is best-effort: the field still works by typing.
+const openDatePicker = (e: MouseEvent<HTMLInputElement>) => {
+  try {
+    e.currentTarget.showPicker?.();
+  } catch {
+    // typing still works
+  }
+};
+
 const isRecurring = (task: Pick<Task, 'recurIntervalDays' | 'recurWeekdays'>) =>
   !!(task.recurIntervalDays || task.recurWeekdays?.length);
 
@@ -150,6 +161,7 @@ export {
   MAX_TASK_NAME_LENGTH,
   WEEKDAY_NAMES,
   isRecurring,
+  openDatePicker,
   weekdaySummary,
   MSG,
   cx,

@@ -61,7 +61,7 @@ const SidebarGroupRow = ({
 
   if (renaming) {
     return (
-      <div className={cx(styles.navItem, styles.navGroupHeader, styles.renameRow)}>
+      <div className={cx(styles.navItem, styles.navGroupHeader, styles.renameRow, active && styles.active)}>
         <input
           autoFocus
           autoComplete="off"

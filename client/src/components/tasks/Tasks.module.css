@@ -237,8 +237,8 @@
 }
 
 .taskCheck:hover {
-  border-color: var(--text-3);
-  background: var(--tile-deep);
+  border-color: var(--due-color, var(--text-3));
+  background: var(--due-bg, var(--tile-deep));
 }
 
 .taskRow.done .taskCheck {
@@ -349,7 +349,8 @@
 
 .focusedView .taskEditBody {
   flex-direction: row;
-  align-items: center;
+  /* Bottom-aligned, so the name's and the date's underlines sit on one line. */
+  align-items: flex-end;
   gap: var(--sp);
 }
 
@@ -358,7 +359,7 @@
   min-width: 0;
   background: transparent;
   border: none;
-  border-bottom: var(--border-w-strong) solid var(--accent);
+  border-bottom: var(--border-w-strong) solid var(--due-color, var(--accent));
   color: var(--text-1);
   font: inherit;
   font-size: var(--fs);
@@ -371,6 +372,7 @@
   background: transparent;
   border: none;
   border-bottom: var(--border-w-strong) solid var(--border);
+  padding: var(--border-w) 0;
   color: var(--text-2);
   font: inherit;
   font-size: var(--fs-sm);
@@ -378,8 +380,15 @@
   color-scheme: light;
 }
 
-.focusedView .taskEditDue {
-  width: var(--inline-date-w);
+/* Only the bottom line marks these fields; the global focus ring would box them in (it ties
+   on specificity with a plain `outline: none`, so the rule sits on :focus-visible). */
+.taskEditName:focus-visible,
+.taskEditDue:focus-visible {
+  outline: none;
+}
+
+.taskEditDue {
+  width: var(--date-field-w);
   flex-shrink: 0;
 }
 
@@ -580,6 +589,46 @@
   color: var(--text-3);
 }
 
+.inlineAdd input[type=date]::-webkit-calendar-picker-indicator,
+.taskEditDue::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Chrome and Safari paint the focused part (day, month or year) in their selection blue, and a
+   click on the date focuses one. A plain override on the part's own :focus does not beat
+   that fill; matching through the focused input as well does (tested in Chrome). The part
+   just darkens a little instead, which is the only cue left for where you are typing. */
+.inlineAdd input[type=date]::-webkit-datetime-edit-day-field:focus,
+.inlineAdd input[type=date]::-webkit-datetime-edit-month-field:focus,
+.inlineAdd input[type=date]::-webkit-datetime-edit-year-field:focus,
+.inlineAdd input[type=date]:focus::-webkit-datetime-edit-day-field,
+.inlineAdd input[type=date]:focus::-webkit-datetime-edit-month-field,
+.inlineAdd input[type=date]:focus::-webkit-datetime-edit-year-field,
+.taskEditDue::-webkit-datetime-edit-day-field:focus,
+.taskEditDue::-webkit-datetime-edit-month-field:focus,
+.taskEditDue::-webkit-datetime-edit-year-field:focus,
+.taskEditDue:focus::-webkit-datetime-edit-day-field,
+.taskEditDue:focus::-webkit-datetime-edit-month-field,
+.taskEditDue:focus::-webkit-datetime-edit-year-field {
+  background: none;
+  background-color: rgba(0, 0, 0, 0);
+  color: var(--text-1);
+  outline: none;
+}
+
+/* WebKit pads the date text inside the field; drop it so the field hugs the date. */
+.inlineAdd input[type=date]::-webkit-datetime-edit,
+.inlineAdd input[type=date]::-webkit-datetime-edit-fields-wrapper,
+.taskEditDue::-webkit-datetime-edit,
+.taskEditDue::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+.inlineAdd input[type=date],
+.taskEditDue {
+  cursor: pointer;
+}
+
 .inlineAdd input[type=date] {
   background: transparent;
   border: none;
@@ -589,7 +638,14 @@
   font: inherit;
   font-size: var(--fs-sm);
   outline: none;
-  width: var(--date-input-w);
+  /* content-box, so the width is the date text's alone (the divider and its padding come on
+     top of it; the global reset is border-box). */
+  box-sizing: content-box;
+  width: var(--date-field-w);
+  flex-shrink: 0;
+  padding-left: 0;
+  padding-top: 0;
+  padding-bottom: 0;
   color-scheme: light;
 }
 

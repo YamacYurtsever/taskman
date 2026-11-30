@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarIcon, LayersIcon, PlusIcon, RepeatIcon } from '../icons';
 import { API } from '../../lib/api';
-import { cx, MAX_TASK_NAME_LENGTH, MSG } from '../../lib/utils';
+import { cx, MAX_TASK_NAME_LENGTH, MSG, openDatePicker } from '../../lib/utils';
 import { WeekdayPicker } from './WeekdayPicker';
 import styles from './Tasks.module.css';
 import type { Action } from './Tasks.shared';
@@ -72,7 +72,7 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
         onChange={e => setName(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && submit()}
       />
-      <input type="date" value={due} onChange={e => setDue(e.target.value)} />
+      <input type="date" value={due} onChange={e => setDue(e.target.value)} onClick={openDatePicker} />
 
       <button
         className={cx(styles.inlineAddBtn, needsWeekdays && styles.inlineAddBtnOff)}

@@ -141,6 +141,14 @@
   background: var(--tile-deep);
 }
 
+/* On the active row (accent text on an accent tint) the buttons stay grey like everywhere
+   else; only the one under the pointer gains the accent, with a deeper accent tile instead
+   of a grey one. */
+.navItem.active :global(.action-btn):hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
 .navItem:hover .actions,
 .renameRow .actions,
 .moveRow .actions {
@@ -194,6 +202,12 @@
 .moveSelect {
   font-size: var(--fs-sm);
   cursor: pointer;
+}
+
+/* Editing the active row: the text takes the row's accent color (the underline stays). */
+.navItem.active input,
+.navItem.active .moveSelect {
+  color: var(--accent);
 }
 
 .newListBtn,

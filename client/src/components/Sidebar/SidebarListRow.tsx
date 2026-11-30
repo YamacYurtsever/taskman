@@ -45,11 +45,11 @@ const SidebarListRow = ({
   cancel,
 }: ListRowProps) => {
   if (isEditing) {
-    return <RenameListRow list={list} act={act} cancel={cancel} />;
+    return <RenameListRow list={list} active={isActive} act={act} cancel={cancel} />;
   }
 
   if (isMoving) {
-    return <MoveListRow list={list} groups={dataGroups} act={act} cancel={cancel} />;
+    return <MoveListRow list={list} groups={dataGroups} active={isActive} act={act} cancel={cancel} />;
   }
 
   return (
@@ -91,11 +91,13 @@ const SidebarListRow = ({
 
 type RenameListRowProps = {
   list: ListRowProps['list'];
+  // Whether this is the list being shown, so the row keeps its active look while editing.
+  active: boolean;
   act: Action;
   cancel: () => void;
 };
 
-const RenameListRow = ({ list, act, cancel }: RenameListRowProps) => {
+const RenameListRow = ({ list, active, act, cancel }: RenameListRowProps) => {
   const [name, setName] = useState(list.name);
 
   const save = async () => {
@@ -111,7 +113,7 @@ const RenameListRow = ({ list, act, cancel }: RenameListRowProps) => {
   };
 
   return (
-    <div className={cx(styles.navItem, styles.navList, styles.renameRow)}>
+    <div className={cx(styles.navItem, styles.navList, styles.renameRow, active && styles.active)}>
       <input
         autoFocus
         autoComplete="off"
@@ -129,11 +131,12 @@ const RenameListRow = ({ list, act, cancel }: RenameListRowProps) => {
 type MoveListRowProps = {
   list: ListRowProps['list'];
   groups: ListRowProps['dataGroups'];
+  active: boolean;
   act: Action;
   cancel: () => void;
 };
 
-const MoveListRow = ({ list, groups, act, cancel }: MoveListRowProps) => {
+const MoveListRow = ({ list, groups, active, act, cancel }: MoveListRowProps) => {
   const currentGroup = groups.find(group => group.id === list.groupId);
   const [group, setGroup] = useState(currentGroup?.name ?? '');
 
@@ -143,7 +146,7 @@ const MoveListRow = ({ list, groups, act, cancel }: MoveListRowProps) => {
   };
 
   return (
-    <div className={cx(styles.navItem, styles.navList, styles.moveRow)}>
+    <div className={cx(styles.navItem, styles.navList, styles.moveRow, active && styles.active)}>
       <select
         autoFocus
         className={styles.moveSelect}

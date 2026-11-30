@@ -4,7 +4,7 @@ import { CalendarIcon, CheckIcon, ContinueIcon, DeleteIcon, DuplicateIcon, EditI
 import { API } from '../../lib/api';
 import { checkboxProgress } from '../../lib/markdown';
 import { useSelectedTaskId } from '../../lib/selectedTask';
-import { MAX_TASK_NAME_LENGTH, cx, formatDue, isRecurring, sortByName, weekdaySummary } from '../../lib/utils';
+import { MAX_TASK_NAME_LENGTH, cx, formatDue, isRecurring, openDatePicker, sortByName, weekdaySummary } from '../../lib/utils';
 import dueStyles from './DueDate.module.css';
 import styles from './Tasks.module.css';
 import type { TaskRowProps } from './Tasks.shared';
@@ -60,6 +60,9 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
     ...(task.flagged && dueColorVar ? { borderLeftColor: `var(${dueColorVar})` } : {}),
   };
 
+  // The open task keeps its wash while it is being edited or moved, like the plain row.
+  const selectedClasses = cx(selected && styles.selected, selected && !task.due && styles.undated);
+
   const saveEdit = async () => {
     const newName = name.trim();
     if (!newName) return;
@@ -89,7 +92,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
 
   if (mode === 'edit') {
     return (
-      <div className={cx(styles.taskRow, styles.taskEditRow)} data-task-edit="">
+      <div className={cx(styles.taskRow, styles.taskEditRow, selectedClasses)} style={rowStyle} data-task-edit="">
         <div className={styles.taskLeft} />
         <div className={styles.taskEditBody}>
           <input
@@ -106,6 +109,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
             type="date"
             value={due}
             onChange={e => setDue(e.target.value)}
+            onClick={openDatePicker}
           />
           {task.recurWeekdays && (
             <div className={styles.taskEditRecurGroup} title="Repeat weekly on these days">
@@ -134,7 +138,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
 
   if (mode === 'move') {
     return (
-      <div className={cx(styles.taskRow, styles.taskMoveRow)} data-task-edit="">
+      <div className={cx(styles.taskRow, styles.taskMoveRow, selectedClasses)} style={rowStyle} data-task-edit="">
         <select
           autoFocus
           className={styles.taskMoveSelect}
@@ -154,7 +158,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
 
   return (
     <div
-      className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged, selected && styles.selected, selected && !task.due && styles.undated)}
+      className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged, selectedClasses)}
       style={rowStyle}
       onContextMenu={e => {
         e.preventDefault();
