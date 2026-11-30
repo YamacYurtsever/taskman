@@ -13,6 +13,7 @@ After completing each milestone item:
 - Add unit tests for any new API endpoints or service logic
 - Run `python -m pytest server/ -v` and confirm all pass
 - Run `python -m vulture server --min-confidence 80` and confirm it has no findings
+- If the change adds, alters, or removes something a user can see or do, update the Information panel text (`client/src/content/information.md`) in the same commit — see [Keeping the Information panel current](#keeping-the-information-panel-current)
 - Check off the item in the milestone's checklist (add a checklist when starting a new milestone)
 - Run `git add . && git commit -m "<description>"`
 
@@ -32,6 +33,16 @@ cd client && npm run build
 Frontend changes must leave both lint and build passing.
 
 Manual checks the user still has to do are tracked in **one** place — [Open manual checks](#open-manual-checks) — not repeated inside each milestone.
+
+### Keeping the Information panel current
+
+`client/src/content/information.md` is the in-app user guide, and it must stay accurate as the app changes. Update it as part of the work, not afterwards:
+
+- **Add / change / remove:** a new feature gets a short entry in the right section, a changed behavior gets its text corrected, and a removed feature gets its text deleted. Check the whole guide for other mentions (a renamed button or icon, a changed default, a limit).
+- **What counts:** anything a user can see, click, or rely on — views, controls and their icons, shortcuts like right-click, settings, filters, data-handling or privacy behavior (for example, what is sent to an outside service). Internal refactors, styling tweaks, and bug fixes that restore documented behavior don't need an edit.
+- **Style:** concise, direct, and written to the user ("Press the brain icon…"), not about the code. Keep to the existing sections; add a new `#` section only for a genuinely new area (each one becomes a nav pill, so keep titles short).
+- **Format limits:** the renderer has no bold or inline code, and a blank line directly under a heading renders as an extra gap, so start the text on the next line. It does support `- ` bullets, `- [ ]` checkboxes, `---` dividers, `#`/`##`/`###` headings, links, and `[label](#anchor)` jumps.
+- **Verify:** it is plain text, so rebuild and look at the panel (Settings → Information) after editing, and confirm the claims against the code rather than from memory.
 
 ---
 
@@ -216,7 +227,7 @@ The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px caps
 
 Tradeoff: settings and tasks share the one side panel, so opening settings replaces an open task (and vice versa).
 
-- **Information:** the user guide from `content/information.md`, read-only. Keep it current when features change, and concise. The renderer has no bold or inline code, and a blank line directly under a heading renders as an extra gap, so start the text on the next line. Each `#` heading becomes a nav pill, so keep those short.
+- **Information:** the user guide from `content/information.md`, read-only. Each `#` heading becomes a nav pill. Update it with every user-visible change (see [Keeping the Information panel current](#keeping-the-information-panel-current)).
 - **Connected Agents (`McpPanel`):** one row per connected MCP client — a ✕ revoke button (confirm), the name, and an `R | W | X` capsule on a light `--primary` background showing the granted scopes cumulatively (accent when granted, `--text-2` otherwise; full label in the tooltip).
 - **Appearance (`AppearancePanel`):** a row with the `ThemeToggle` labelled for what it switches to ("Dark Mode", or "Light Mode" while dark is active), then "Future Tasks" (the accent), "Today's Tasks", and "Past Tasks", each name in its color beside a `ColorSwatch`. Click opens the native color picker (seeded from the color in effect, via `cssColorToHex`, since defaults are `oklch()`); right-click resets to the default.
 - **List rows:** Connected Agents and Appearance share `listContent` / `listRow` in `Panel.module.css`: rows have no padding of their own, the container gap provides the spacing, and each divider is a hairline drawn by `::before` in the middle of the gap.
