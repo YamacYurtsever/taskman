@@ -113,11 +113,6 @@
   font: inherit;
   outline: none;
   resize: vertical;
-  transition: border-color var(--animation-d-sm);
-}
-
-.textarea:focus {
-  border-color: var(--accent);
 }
 
 .descView {

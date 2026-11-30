@@ -516,12 +516,7 @@
   background: var(--primary);
   border: var(--border-w) solid var(--border);
   border-radius: var(--r);
-  transition: border-color var(--animation-d-sm);
   gap: var(--sp);
-}
-
-.inlineAdd:focus-within {
-  border-color: var(--accent);
 }
 
 .inlineAdd input[type=text] {
