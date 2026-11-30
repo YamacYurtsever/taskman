@@ -639,6 +639,12 @@
 /* The ↻ and × labels are cells the same width as the stack toggle on the row above (icon
    width, gap, and the toggle's divider, which these cells leave out), and the groups use
    the row's own gap, so the inputs start at the same x as the row above. */
+/* The days-between input runs right up to the ↻ cell's edge, so its left edge sits exactly
+   under the stack toggle's divider on the row above (the × field keeps its normal gap). */
+.inlineAddSeriesGroup:first-child {
+  gap: 0;
+}
+
 .inlineAddSeriesLead {
   align-self: stretch;
   display: flex;
