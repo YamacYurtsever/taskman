@@ -14,6 +14,8 @@ type TopbarProps = {
   settingsOpen: boolean;
   onSettingsClick: () => void;
   onOpenDayCalendar?: (date: string) => void;
+  // Date of the day schedule currently open in the side panel, if any.
+  openDayDate?: string | null;
 };
 
 const filters: TaskFilter[] = ['all', 'week', 'day'];
@@ -29,6 +31,7 @@ const Topbar = ({
   settingsOpen,
   onSettingsClick,
   onOpenDayCalendar,
+  openDayDate = null,
 }: TopbarProps) => {
   const { pathname } = useLocation();
   const activeIndex = filters.indexOf(filter);
@@ -44,7 +47,7 @@ const Topbar = ({
             <MenuIcon size={14} />
           </button>
         )}
-        <NextEventPill onOpenDay={onOpenDayCalendar} />
+        <NextEventPill onOpenDay={onOpenDayCalendar} openDayDate={openDayDate} />
       </div>
 
       {showFilter && (

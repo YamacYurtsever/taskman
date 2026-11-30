@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/utils';
-import { ArrowLeftIcon } from '../icons';
+import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 import styles from './Panel.module.css';
 
 export type PanelSize = number | 'full' | null;
@@ -13,17 +13,18 @@ type PanelProps = {
   onResize?: (size: PanelSize) => void;
   resizable?: boolean;
   header?: ReactNode;
-  // Height of the header's first line (any CSS length). The close button centers on it;
-  // defaults to a single-line title.
-  headerFirstLine?: string;
   // Buttons shown just left of the close button, in the same container so they align.
   headerActions?: ReactNode;
   // When provided, a back button is shown at the left of the header.
   onBack?: () => void;
+  // Likewise for forward.
+  onForward?: () => void;
+  // Always show the back/forward buttons, dimmed while their handler is missing.
+  showHistory?: boolean;
   children: ReactNode;
 };
 
-const MIN_PANEL_W = 360;
+const MIN_PANEL_W = 420;
 const FULL_SNAP_RATIO = 0.85;
 // Guarantees at least one card column (--card-max-w) plus its padding stays visible
 // before the panel is allowed to snap to full-width, regardless of the ratio above.
@@ -36,9 +37,10 @@ const Panel = ({
   onResize,
   resizable = false,
   header,
-  headerFirstLine,
   headerActions,
   onBack,
+  onForward,
+  showHistory = false,
   children,
 }: PanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -100,21 +102,21 @@ const Panel = ({
       {resizable && (
         <div className={styles.resizeHandle} onPointerDown={handlePointerDown} />
       )}
-      <div
-        className={cx(styles.header, onBack && styles.hasLeading)}
-        style={headerFirstLine ? ({ '--header-first-line': headerFirstLine } as CSSProperties) : undefined}
-      >
-        {onBack && (
+      <div className={cx(styles.header, (showHistory || onBack || onForward) && styles.hasLeading)}>
+        {(showHistory || onBack || onForward) && (
           <div className={styles.headerLeading}>
-            <button className={styles.closeBtn} onClick={onBack} title="Back">
+            <button className={styles.headerBtn} onClick={onBack} disabled={!onBack} title="Back">
               <ArrowLeftIcon size={14} />
+            </button>
+            <button className={styles.headerBtn} onClick={onForward} disabled={!onForward} title="Forward">
+              <ArrowRightIcon size={14} />
             </button>
           </div>
         )}
         {header}
         <div className={styles.headerActions}>
           {headerActions}
-          <button className={styles.closeBtn} onClick={onClose} title="Close (Esc)">✕</button>
+          <button className={styles.headerBtn} onClick={onClose} title="Close (Esc)">✕</button>
         </div>
       </div>
       <div className={styles.body}>{children}</div>

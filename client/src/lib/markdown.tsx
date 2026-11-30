@@ -6,6 +6,9 @@ const SEPARATOR_LINE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const BULLET_LINE = /^(\s*)[-*]\s+(.*)$/;
 const HEADER_LINE = /^(#{1,3})\s+(.*)$/;
 const LINK_TOKEN = /\[([^\]]+)\]\(([^)]+)\)|https?:\/\/[^\s]+/g;
+// A table is a "| a | b |" header row followed by a "|---|:--:|" divider row.
+const TABLE_ROW = /^\s*\|.*\|\s*$/;
+const TABLE_DIVIDER = /^\s*\|(\s*:?-+:?\s*\|)+\s*$/;
 const HEADING_TAGS = ['h2', 'h3', 'h4'] as const;
 
 const checkboxProgress = (text: string): { done: number; total: number } | null => {
@@ -83,15 +86,23 @@ type RenderMarkdownOptions = {
   linkClassName?: string;
   checkboxLineClassName?: string;
   bulletLineClassName?: string;
+  tableClassName?: string;
   onToggleCheckbox?: (lineIdx: number) => void;
 };
 
+const splitCells = (row: string): string[] =>
+  row.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+
 const renderMarkdown = (text: string, options: RenderMarkdownOptions = {}): ReactNode[] => {
-  const { linkClassName, checkboxLineClassName, bulletLineClassName, onToggleCheckbox } = options;
+  const { linkClassName, checkboxLineClassName, bulletLineClassName, tableClassName, onToggleCheckbox } = options;
   const nodes: ReactNode[] = [];
   let prevWasHeader = false;
+  const lines = text.split('\n');
+  let skipUntil = -1;
 
-  text.split('\n').forEach((line, lineIdx) => {
+  lines.forEach((line, lineIdx) => {
+    if (lineIdx <= skipUntil) return;
+
     // Headings already carry their own block-level break + bottom margin, so the
     // line right after one shouldn't also get a manual <br> — but this needs to
     // apply uniformly (including when that next line is itself another heading),
@@ -117,6 +128,39 @@ const renderMarkdown = (text: string, options: RenderMarkdownOptions = {}): Reac
       nodes.push(<hr key={`line-${lineIdx}`} />);
       prevWasHeader = true;
       return;
+    }
+
+    // Tables are blocks too (no <br> after them). The header and divider must have
+    // the same number of cells; body rows run until the first non-table line.
+    if (TABLE_ROW.test(line) && TABLE_DIVIDER.test(lines[lineIdx + 1] ?? '')) {
+      const head = splitCells(line);
+      const aligns = splitCells(lines[lineIdx + 1]).map(c =>
+        c.endsWith(':') ? (c.startsWith(':') ? 'center' : 'right') : c.startsWith(':') ? 'left' : undefined,
+      );
+      if (head.length === aligns.length) {
+        let end = lineIdx + 1;
+        while (TABLE_ROW.test(lines[end + 1] ?? '')) end += 1;
+        const cell = (Cell: 'th' | 'td', text: string, i: number, key: string) => (
+          <Cell key={key} style={{ textAlign: aligns[i] }}>
+            {renderLineWithLinks(text, lineIdx, linkClassName)}
+          </Cell>
+        );
+        nodes.push(
+          <table key={`line-${lineIdx}`} className={tableClassName}>
+            <thead>
+              <tr>{head.map((text, i) => cell('th', text, i, `h${i}`))}</tr>
+            </thead>
+            <tbody>
+              {lines.slice(lineIdx + 2, end + 1).map((row, r) => (
+                <tr key={r}>{head.map((_, i) => cell('td', splitCells(row)[i] ?? '', i, `c${i}`))}</tr>
+              ))}
+            </tbody>
+          </table>,
+        );
+        skipUntil = end;
+        prevWasHeader = true;
+        return;
+      }
     }
 
     prevWasHeader = false;

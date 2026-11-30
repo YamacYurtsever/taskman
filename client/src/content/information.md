@@ -10,7 +10,7 @@ A typical day: flag what you plan to do, work through it, and let the daysheet r
 # Lists
 Every task belongs to one list, such as a course or a project. Lists can be placed in a group, such as a semester.
 
-- Create, rename, move and delete lists and groups from the sidebar.
+- Create, rename, move and delete lists and groups from the sidebar. List and group names can be up to 15 characters.
 - Deleting a list deletes its tasks. Deleting a group keeps its lists.
 - Pin a list, from the top right of its page, to always show it on the daysheet, even with nothing logged.
 
@@ -20,6 +20,7 @@ The Tasks page shows every list as a card. Open a list to add tasks or see compl
 - All shows everything. Week shows tasks due within 7 days. Day shows tasks due today. Overdue and flagged tasks always appear.
 - Tick a task to complete it. Untick it under "show done" to bring it back.
 - Hover over a task to continue, rename, reschedule, move, duplicate or delete it.
+- Task names can be up to 50 characters.
 - Right-click a task to flag it for today. Flagged tasks move to the top of their list until done.
 
 ## Adding several at once
@@ -31,7 +32,7 @@ Press the stack icon beside "Add task" for more options.
 ## Descriptions
 Click a task to open its description, then click the text to edit. Changes save automatically.
 
-- Start a line with "- [ ]" for a checkbox, "-" for a bullet or "#" for a heading. Use "---" for a divider. Links become clickable.
+- Start a line with "- [ ]" for a checkbox, "-" for a bullet or "#" for a heading. Use "---" for a divider. Write a table with a header row like "| Name | Due |" followed by a divider row "|---|---|" and then one row per line. Links become clickable.
 - Checkboxes fill a progress bar on the task. They reset each time a recurring task repeats.
 
 ## AI breakdown
@@ -68,5 +69,5 @@ To see connected agents or remove their access, press the plug icon above.
 # Settings
 - Appearance: switch between light and dark mode, and choose the colors for future, today's and past tasks. Right-click a color to reset it. The future color is also the app's accent color.
 - Sound: turn completion sounds on or off.
-- Panel: drag its left edge to resize it. Use the arrow to go back, and ✕ or Esc to close it.
+- Panel: drag its left edge to resize it. Use the arrows to go back and forward, and ✕ or Esc to close it.
 - Phone: add Taskman to your home screen to use it like an app.

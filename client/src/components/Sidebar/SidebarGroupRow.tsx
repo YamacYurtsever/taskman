@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { API } from '../../lib/api';
 import type { Group } from '../../lib/types';
-import { cx, stop } from '../../lib/utils';
+import { MAX_NAME_LENGTH, cx, stop } from '../../lib/utils';
 import { CheckIcon, DeleteIcon, EditIcon } from '../icons';
 import styles from './Sidebar.module.css';
 import type { Action } from './Sidebar.shared';
@@ -65,6 +65,7 @@ const SidebarGroupRow = ({
         <input
           autoFocus
           autoComplete="off"
+          maxLength={MAX_NAME_LENGTH}
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={submitOnEnter(save, cancel)}
@@ -83,7 +84,7 @@ const SidebarGroupRow = ({
       onClick={selectGroup}
       onKeyDown={activateOnKey(selectGroup)}
     >
-      {group.name}
+      <span className={styles.navName}>{group.name}</span>
 
       <div className={cx(styles.actions, styles.groupActions)}>
         <button

@@ -47,9 +47,13 @@
   z-index: 1;
 }
 
+/* Every panel's header has the same first-line height, so switching between a task,
+   settings and the schedule doesn't shift anything: the height of the settings capsule,
+   the tallest header content. Each header's content centers itself on this line. */
 .header {
+  --header-first-line: calc(var(--control-w) + 2 * var(--border-w));
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--sp-md);
   flex-shrink: 0;
   padding: var(--main-padding) var(--main-padding) 0;
@@ -65,56 +69,63 @@
   overflow: hidden;
 }
 
-/* The close button and any extra header actions share this container, so they stay
-   aligned together. It is anchored to the top of the header, then pushed down to center
-   on the header's first line (a title by default; a panel with a taller first line sets
-   --header-first-line via the Panel headerFirstLine prop). */
-.headerActions,
-.headerLeading {
+/* The header's two button groups share one look: the leading group (back, forward) at the
+   left and the actions group (extra actions, then the close button) at the right. Each is
+   anchored to the top of the header, then pushed down to center on its first line. */
+.headerLeading,
+.headerActions {
   display: flex;
   align-items: center;
   align-self: flex-start;
   flex-shrink: 0;
   gap: var(--sp);
-  margin-top: calc((var(--header-first-line, calc(var(--fs-lg) * 1.3)) - var(--panel-btn-w)) / 2);
+  margin-top: calc((var(--header-first-line) - var(--panel-btn-w)) / 2);
 }
 
-/* With a back button at the left, headers that center their content (task, settings)
-   shorten their balancing left padding by this much — the button now fills that space,
-   so the centerline stays put whether or not the button is shown. */
+/* With the back/forward group at the left, headers that center their content (task,
+   settings) shorten their balancing left padding by this much — the group now fills that
+   space, so the centerline stays put whether or not it is shown. */
 .hasLeading {
-  --leading-w: calc(var(--panel-btn-w) + var(--sp-md));
+  --leading-w: calc(2 * var(--panel-btn-w) + var(--sp) + var(--sp-md));
 }
 
-.closeBtn {
+/* One header button: back, forward, close (a ✕ glyph sized by font-size) and the panel's
+   own actions (icons sized below). */
+.headerBtn {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: var(--panel-btn-w);
   height: var(--panel-btn-w);
+  padding: 0;
   background: none;
   border: none;
   border-radius: var(--r-sm);
   color: var(--text-3);
   font-size: var(--fs);
-  cursor: pointer;
   line-height: 1;
-  padding: 0;
-  flex-shrink: 0;
+  cursor: pointer;
   transition: color var(--animation-d-sm), background var(--animation-d-sm), transform var(--animation-d-sm);
 }
 
-/* The icons in these header buttons (back, breakdown/revert/spinner) — the ✕ is a glyph
-   sized by font-size above — kept in step with it. */
-.closeBtn svg {
+.headerBtn svg {
   width: var(--icon-w-btn);
   height: var(--icon-w-btn);
 }
 
-.closeBtn:hover {
+.headerBtn:hover {
   color: var(--text-1);
   background: var(--primary-bg);
   transform: scale(var(--icon-scale-hover));
+}
+
+/* Back/forward with nowhere to go stay in place, dimmed. */
+.headerBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+  transform: none;
 }
 
 .contentBox {
@@ -147,6 +158,28 @@
   flex-shrink: 0;
   width: var(--checkbox-w);
   text-align: center;
+}
+
+/* Markdown tables: hairline rows, no outer box, scrolls sideways if too wide. */
+.table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: var(--sp) 0;
+  font-size: inherit;
+}
+
+.table th,
+.table td {
+  padding: var(--sp-xs) var(--sp);
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--text-2);
+  font-weight: 600;
 }
 
 /* Divided list rows (Connected Agents, Appearance). Rows have no padding of their own:

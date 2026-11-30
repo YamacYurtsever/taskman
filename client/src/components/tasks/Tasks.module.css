@@ -127,6 +127,12 @@
   border-color: var(--text-3);
 }
 
+/* The task whose description is open in the side panel: a light wash of its due color. */
+.taskRow.selected {
+  --selected-wash: color-mix(in srgb, var(--due-color, var(--accent)) 6%, transparent);
+  background-image: linear-gradient(var(--selected-wash), var(--selected-wash));
+}
+
 .taskRow.flagged {
   border-left: 3px solid var(--accent);
 }

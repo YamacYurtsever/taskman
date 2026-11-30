@@ -201,7 +201,7 @@ CSS gotchas learned the hard way:
 
 ### Markdown renderer
 
-`lib/markdown.tsx` is a small hand-rolled subset parser (`renderMarkdown`, `checkboxProgress`, `extractHeadings`, `CHECKBOX_LINE`) rather than a library: the content is always author-controlled and only needs a few constructs, so a CommonMark/remark pipeline would add dependency and bundle weight for no benefit. It supports `- [ ]` / `- [x]` checkboxes (live inputs in read-only views), `-` / `*` bullets, `---` / `***` / `___` separators, `#`/`##`/`###` headers (slugified `id`s), raw URLs, and `[label](target)` links (`#anchor` scrolls inside the panel; external links open in a new tab). Math and symbols are typed as Unicode directly; there is no LaTeX renderer. `MarkdownSections` adds a sticky pill nav generated from the top-level `#` headers so nav and content can't drift apart.
+`lib/markdown.tsx` is a small hand-rolled subset parser (`renderMarkdown`, `checkboxProgress`, `extractHeadings`, `CHECKBOX_LINE`) rather than a library: the content is always author-controlled and only needs a few constructs, so a CommonMark/remark pipeline would add dependency and bundle weight for no benefit. It supports `- [ ]` / `- [x]` checkboxes (live inputs in read-only views), `-` / `*` bullets, `---` / `***` / `___` separators, pipe tables (a `| a | b |` header, a `|---|:-:|` divider row with optional alignment colons, then rows; styled via `tableClassName`), `#`/`##`/`###` headers (slugified `id`s), raw URLs, and `[label](target)` links (`#anchor` scrolls inside the panel; external links open in a new tab). Math and symbols are typed as Unicode directly; there is no LaTeX renderer. `MarkdownSections` adds a sticky pill nav generated from the top-level `#` headers so nav and content can't drift apart.
 
 ### Task rows and cards
 
@@ -345,19 +345,12 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 19. **Panel back button** ✅ — panel history stack and a Back button. *Manual check open.*
 20. **Configurable due colors & Appearance view** ✅ — past/today/future colors, dark mode moved into Appearance. *Manual check open.*
 
-### Open manual checks
-
-- [ ] **Production smoke test (M7)** on desktop and iPhone Safari: login, task CRUD, daysheet add/edit/delete, calendar load, logout, hard refresh on a nested route, home-screen launch.
-- [ ] **claude.ai connector (M16):** add Taskman as a custom connector; grant read only and confirm write and delete tools are refused; re-grant with write and confirm add/done/log work and appear in the web UI but delete is refused; re-grant with delete and confirm deletes work; revoke and confirm the agent loses access.
-- [ ] **Settings panel (M18):** the gear toggles the panel; the capsule wraps and centers sensibly at the usual panel width and on mobile; each view opens and closes; sound and sign-out work from inside it.
-- [ ] **Back button (M19):** open task A then B and Back returns to A; settings → Information → Connected Agents steps back through each; Escape and ✕ close the whole panel and reopening starts with no back button; deleting a task that is in history makes Back skip it; check the mobile layout.
-- [ ] **Appearance (M20):** pick a color for each swatch and confirm the due labels, flag border, progress bar, and next-event pill update immediately and persist after a refresh and in another browser; right-click each swatch to reset it; toggle dark mode from the panel.
-
 ---
 
 ## Future
 
-- Drag and drop to move tasks between lists in group view
+- Keep panel open when switching pages?
+- Day of the week based recurring tasks
 - Daysheet analytics - skip days with no daysheet entry
 - Native calendar (or at least a visual wrapper)
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?

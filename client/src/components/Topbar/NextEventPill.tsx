@@ -13,9 +13,10 @@ const formatCountdown = (ms: number) => `${Math.max(1, Math.round(ms / 60_000))}
 
 type NextEventPillProps = {
   onOpenDay?: (date: string) => void;
+  openDayDate?: string | null;
 };
 
-const NextEventPill = ({ onOpenDay }: NextEventPillProps) => {
+const NextEventPill = ({ onOpenDay, openDayDate = null }: NextEventPillProps) => {
   const [event, setEvent] = useState<NextEvent | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const eventTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,8 +75,16 @@ const NextEventPill = ({ onOpenDay }: NextEventPillProps) => {
       ? `${dayPrefix}${formatCountdown(msUntilStart)}`
       : `${dayPrefix}${event.startTime} – ${event.endTime}`;
 
+  // While this event's day is open in the side panel the pill gets a light wash, in the
+  // today color for today (or an event under way) and the accent for later days.
+  const selected = openDayDate === event.date;
+  const isToday = isActive || event.dayLabel === null;
+
   return (
-    <button className={styles.pill} title={event.title} onClick={() => onOpenDay?.(event.date)}>
+    <button
+      className={cx(styles.pill, selected && styles.selected, selected && isToday && styles.selectedToday)}       title={event.title}
+      onClick={() => onOpenDay?.(event.date)}
+    >
       <span className={styles.iconStack}>
         {event.hasOverlap && (
           <CalendarIcon

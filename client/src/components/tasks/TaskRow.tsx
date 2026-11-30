@@ -3,7 +3,8 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import { CheckIcon, ContinueIcon, DeleteIcon, DuplicateIcon, EditIcon, MoveIcon, NoteIcon, RepeatIcon, SkipIcon } from '../icons';
 import { API } from '../../lib/api';
 import { checkboxProgress } from '../../lib/markdown';
-import { cx, formatDue, sortByName } from '../../lib/utils';
+import { useSelectedTaskId } from '../../lib/selectedTask';
+import { MAX_TASK_NAME_LENGTH, cx, formatDue, sortByName } from '../../lib/utils';
 import dueStyles from './DueDate.module.css';
 import styles from './Tasks.module.css';
 import type { TaskRowProps } from './Tasks.shared';
@@ -24,6 +25,7 @@ const SaveAction = ({ onClick }: { onClick: () => void }) => (
 );
 
 export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps) => {
+  const selected = useSelectedTaskId() === task.id;
   const [mode, setMode] = useState<'view' | 'edit' | 'move'>('view');
   const [name, setName] = useState(task.name);
   const [due, setDue] = useState(task.due || '');
@@ -87,6 +89,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
             autoFocus
             autoComplete="off"
             className={styles.taskEditName}
+            maxLength={MAX_TASK_NAME_LENGTH}
             value={name}
             onChange={e => setName(e.target.value)}
             onKeyDown={submitOnEnter(saveEdit, () => setMode('view'))}
@@ -138,7 +141,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
 
   return (
     <div
-      className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged)}
+      className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged, selected && styles.selected)}
       style={rowStyle}
       onContextMenu={e => {
         e.preventDefault();

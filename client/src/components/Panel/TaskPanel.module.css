@@ -1,28 +1,48 @@
-/* Header: the title sits on the panel's exact centerline, with the list name right-aligned
-   against it on the left and the due date on the right. The left padding balances the
-   actions container (close button, plus the AI button when present) so the centerline is
-   the panel's, not just the header column's; the side columns shrink (with ellipsis)
-   before the title does. */
+/* Header: list name, title and due date in one centered line. The title is the only part
+   that gives way: when the line runs out of room it shrinks (with ellipsis) while the list
+   name and due date keep their text, up to 35% of the header each as a safety cap. The
+   padding balances the buttons on either side (the actions at the right, back/forward at
+   the left) so the line sits on the panel's centerline. */
 .header {
   flex: 1;
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  justify-content: center;
+  min-height: var(--header-first-line);
   column-gap: var(--sp-md);
-  padding-left: calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px));
+  padding-left: max(0px, calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px)));
+  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--panel-btn-w) - var(--sp-md)));
+}
+
+/* Not everything fits on one line: the title takes the first line to itself and the list
+   name and due date sit together, centered, on the line below. */
+.headerStacked {
+  flex-wrap: wrap;
+  row-gap: var(--sp-2xs);
+}
+
+.headerStacked .taskName {
+  order: -1;
+  flex: 0 1 100%;
+  text-align: center;
+  /* Keep the title on the buttons' centerline (the first line's height). */
+  line-height: var(--header-first-line);
 }
 
 /* One more button (and the gap before it) in the actions container. */
 .headerWithActions {
-  padding-left: calc(2 * var(--panel-btn-w) + var(--sp) + var(--sp-md) - var(--leading-w, 0px));
+  padding-left: max(0px, calc(2 * var(--panel-btn-w) + var(--sp) + var(--sp-md) - var(--leading-w, 0px)));
+  padding-right: max(0px, calc(var(--leading-w, 0px) - 2 * var(--panel-btn-w) - var(--sp) - var(--sp-md)));
 }
 
 /* The group name and the due date share this style, so they look alike; the due date's
    color comes from its due-state class (DueDate.module.css) and the group name's from
    .listName below. */
 .meta {
+  flex-shrink: 0;
   min-width: 0;
+  max-width: 35%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -31,14 +51,20 @@
 }
 
 .listName {
-  justify-self: end;
   color: var(--text-2);
 }
 
 .headerRight {
+  flex-shrink: 0;
   min-width: 0;
+  max-width: 35%;
   display: flex;
   align-items: center;
+}
+
+/* Its wrapper already carries the cap. */
+.headerRight .meta {
+  max-width: 100%;
 }
 
 .taskName {
@@ -53,7 +79,7 @@
 }
 
 .aiBtn {
-  composes: closeBtn from './Panel.module.css';
+  composes: headerBtn from './Panel.module.css';
 }
 
 .aiBtn:disabled {

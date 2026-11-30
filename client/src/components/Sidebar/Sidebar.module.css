@@ -98,6 +98,14 @@
   background: var(--accent-bg);
 }
 
+/* The name shrinks and truncates, so a long one never pushes the count or the action
+   buttons out of the row (a bare text node would keep its full width). */
+.navName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .navTop {
   color: var(--text-1);
   font-size: var(--fs);
@@ -150,6 +158,7 @@
 
 .groupActions {
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .renameRow,

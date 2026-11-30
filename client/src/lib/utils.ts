@@ -1,6 +1,10 @@
 import type { MouseEvent } from 'react';
 import type { StateResponse, Task, TaskFilter } from './types';
 
+// Longest list or group name; the server enforces the same limit.
+const MAX_NAME_LENGTH = 15;
+// Longest task name; the server enforces the same limit.
+const MAX_TASK_NAME_LENGTH = 50;
 const MS_PER_DAY = 86_400_000;
 const OTHERS_RE = /^others?$/i;
 
@@ -133,6 +137,8 @@ const formatDue = (due: string, today: string) => {
 };
 
 export {
+  MAX_NAME_LENGTH,
+  MAX_TASK_NAME_LENGTH,
   MSG,
   cx,
   localDateStr,

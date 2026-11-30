@@ -715,6 +715,45 @@ class ApiTest(unittest.TestCase):
 
         self.assert_error(res, "already exists")
 
+    def test_list_and_group_names_are_limited_to_15_characters(self):
+        too_long = "x" * 16
+        just_fits = "x" * 15
+
+        with saved_db(make_db()):
+            self.assert_error(self.post("/api/add-list", {"list": too_long}), "at most 15")
+            self.assert_error(self.post("/api/add-group", {"group": too_long}), "at most 15")
+            self.assert_error(
+                self.post("/api/rename-list", {"list": "List A", "newName": too_long}), "at most 15"
+            )
+            self.assert_error(
+                self.post("/api/rename-group", {"group": "Group", "newName": too_long}), "at most 15"
+            )
+
+        with saved_db(make_db()) as saved:
+            self.assert_ok(self.post("/api/add-list", {"list": just_fits}))
+        self.assertIn(just_fits, [lst["name"] for lst in saved["lists"]])
+
+    def test_task_names_are_limited_to_50_characters(self):
+        too_long = "x" * 51
+
+        with saved_db(make_db()):
+            self.assert_error(
+                self.post("/api/add", {"list": "List A", "name": too_long}), "at most 50"
+            )
+
+    def test_add_series_checks_the_numbered_names_against_the_limit(self):
+        # 48 characters plus " 10" is 51: the typed name fits but the last numbered one doesn't.
+        with saved_db(make_db()):
+            res = self.post("/api/add-series", {
+                "list": "List A",
+                "name": "x" * 48,
+                "startDue": "2026-05-04",
+                "intervalDays": 7,
+                "count": 10,
+            })
+
+        self.assert_error(res, "at most 50")
+
     def test_rename_list(self):
         with saved_db(make_db()) as saved:
             res = self.post("/api/rename-list", {

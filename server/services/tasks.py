@@ -9,6 +9,7 @@ from server.services.utils import (
     parse_date,
     remove_daysheet_entries,
     require_list,
+    MAX_TASK_NAME_LENGTH,
     require_name,
     require_task_by_id,
     reset_checkboxes,
@@ -69,7 +70,7 @@ def add_task(
     email: str | None = None,
     tz_name: str = "UTC",
 ):
-    task_name = require_name(task_name)
+    task_name = require_name(task_name, max_len=MAX_TASK_NAME_LENGTH)
     recur_interval_days = (
         _positive_int(recur_interval_days, "recurIntervalDays") if recur_interval_days is not None else None
     )
@@ -113,6 +114,9 @@ def add_task_series(
     lst = require_list(data, list_name)
 
     names = _series_names(base_name, count)
+    # The numbered names are longer than the typed one, so check the finished names.
+    if any(len(name) > MAX_TASK_NAME_LENGTH for name in names):
+        raise ServiceError(f"name must be at most {MAX_TASK_NAME_LENGTH} characters")
     data["tasks"].extend(
         {
             "id": db.new_id(),
@@ -140,7 +144,7 @@ def edit_task(
     email: str | None = None,
     tz_name: str = "UTC",
 ):
-    new_name = require_name(new_name)
+    new_name = require_name(new_name, max_len=MAX_TASK_NAME_LENGTH)
 
     data = db.load(email)
     task = require_task_by_id(data, task_id)

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { API } from '../../lib/api';
-import { MSG, cx, sortByName, stop } from '../../lib/utils';
+import { MAX_NAME_LENGTH, MSG, cx, sortByName, stop } from '../../lib/utils';
 import { CheckIcon, DeleteIcon, EditIcon, MoveIcon } from '../icons';
 import styles from './Sidebar.module.css';
 import type { Action, ListRowProps, NewItemKind } from './Sidebar.shared';
@@ -60,7 +60,7 @@ const SidebarListRow = ({
       onClick={onSelect}
       onKeyDown={activateOnKey(onSelect)}
     >
-      {list.name}
+      <span className={styles.navName}>{list.name}</span>
 
       <div className={styles.right}>
         <div className={styles.actions}>
@@ -115,6 +115,7 @@ const RenameListRow = ({ list, act, cancel }: RenameListRowProps) => {
       <input
         autoFocus
         autoComplete="off"
+        maxLength={MAX_NAME_LENGTH}
         value={name}
         onChange={e => setName(e.target.value)}
         onKeyDown={submitOnEnter(save, cancel)}
@@ -194,6 +195,7 @@ const SidebarNewItemRow = ({ kind, act, cancel }: SidebarNewItemRowProps) => {
         autoFocus
         autoComplete="off"
         placeholder={kind === 'group' ? MSG.groupName : MSG.listName}
+        maxLength={MAX_NAME_LENGTH}
         value={name}
         onChange={e => setName(e.target.value)}
         onKeyDown={submitOnEnter(save, cancel)}

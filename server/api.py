@@ -37,6 +37,7 @@ from server.services.tasks import (
     undo_task,
 )
 from server.services.utils import (
+    MAX_CONTAINER_NAME_LENGTH,
     ServiceError,
     delete_list,
     find_group,
@@ -528,7 +529,7 @@ def create_app(test_config=None):
         body = request.get_json(force=True) or {}
 
         try:
-            list_name = require_name(body.get("list"))
+            list_name = require_name(body.get("list"), max_len=MAX_CONTAINER_NAME_LENGTH)
 
             data = db.load(email)
             if find_list(data, list_name):
@@ -554,7 +555,7 @@ def create_app(test_config=None):
 
         try:
             list_name = body.get("list", "")
-            new_name = require_name(body.get("newName"))
+            new_name = require_name(body.get("newName"), max_len=MAX_CONTAINER_NAME_LENGTH)
 
             data = db.load(email)
 
@@ -654,7 +655,7 @@ def create_app(test_config=None):
         body = request.get_json(force=True) or {}
 
         try:
-            group_name = require_name(body.get("group"))
+            group_name = require_name(body.get("group"), max_len=MAX_CONTAINER_NAME_LENGTH)
 
             data = db.load(email)
             if find_group(data, group_name):
@@ -678,7 +679,7 @@ def create_app(test_config=None):
 
         try:
             group_name = body.get("group", "")
-            new_name = require_name(body.get("newName"))
+            new_name = require_name(body.get("newName"), max_len=MAX_CONTAINER_NAME_LENGTH)
 
             data = db.load(email)
 

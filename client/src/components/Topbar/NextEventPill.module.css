@@ -17,7 +17,17 @@
 }
 
 .pill:hover {
-  background: var(--primary-bg);
+  border-color: var(--text-3);
+}
+
+/* Light wash while the schedule is open, like a selected task row. */
+.selected {
+  --selected-wash: color-mix(in srgb, var(--accent) 6%, transparent);
+  background-image: linear-gradient(var(--selected-wash), var(--selected-wash));
+}
+
+.selectedToday {
+  --selected-wash: color-mix(in srgb, var(--due-today) 6%, transparent);
 }
 
 .iconStack {

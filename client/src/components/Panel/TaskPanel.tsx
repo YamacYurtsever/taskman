@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { API, api } from '../../lib/api';
 import { clearBreakdownUndo, loadBreakdownUndo, saveBreakdownUndo } from '../../lib/breakdownUndo';
 import { setPendingDraft, usePendingDraft } from '../../lib/descriptionDraft';
@@ -104,11 +104,50 @@ type TaskPanelHeaderProps = {
 
 const TaskPanelHeader = ({ task, list, today, hasActions }: TaskPanelHeaderProps) => {
   const dueInfo = task.due ? formatDue(task.due, today) : null;
+  const headerRef = useRef<HTMLDivElement>(null);
+  const titleTextRef = useRef<HTMLSpanElement>(null);
+  const [stacked, setStacked] = useState(false);
+
+  // The list name, title and due date share one line while they all fit. Otherwise the
+  // title goes on top and the other two sit together underneath. Fit is judged from the
+  // texts' natural widths (not their current boxes), so the answer doesn't depend on the
+  // layout being shown and can't flip back and forth.
+  const dueLabel = dueInfo?.label;
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const titleText = titleTextRef.current;
+    if (!header || !titleText) return undefined;
+
+    const check = () => {
+      const style = getComputedStyle(header);
+      const available =
+        header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const widths = [
+        ...Array.from(header.children, child =>
+          child === titleText.parentElement ? titleText.offsetWidth : (child as HTMLElement).scrollWidth,
+        ),
+      ].filter(w => w > 0);
+      const gap = parseFloat(style.columnGap) || 0;
+      const needed = widths.reduce((sum, w) => sum + w, 0) + gap * (widths.length - 1);
+      setStacked(needed > available);
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(header);
+    document.fonts?.ready.then(check);
+    return () => observer.disconnect();
+  }, [task.name, list.name, dueLabel]);
 
   return (
-    <div className={cx(styles.header, hasActions && styles.headerWithActions)}>
+    <div
+      ref={headerRef}
+      className={cx(styles.header, hasActions && styles.headerWithActions, stacked && styles.headerStacked)}
+    >
       <span className={cx(styles.meta, styles.listName)}>{list.name}</span>
-      <h2 className={styles.taskName}>{task.name}</h2>
+      <h2 className={styles.taskName}>
+        <span ref={titleTextRef}>{task.name}</span>
+      </h2>
       <div className={styles.headerRight}>
         {dueInfo && (
           <span className={cx(styles.meta, dueInfo.cls && dueStyles[dueInfo.cls])}>

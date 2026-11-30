@@ -32,10 +32,16 @@ def reset_checkboxes(text: str) -> str:
     return _CHECKED_BOX_RE.sub(r"\1 \2", text or "")
 
 
-def require_name(value, field="name"):
+MAX_CONTAINER_NAME_LENGTH = 15  # list and group names; the client inputs enforce the same
+MAX_TASK_NAME_LENGTH = 50
+
+
+def require_name(value, field="name", max_len=None):
     value = (value or "").strip()
     if not value:
         raise ServiceError(f"{field} is required")
+    if max_len is not None and len(value) > max_len:
+        raise ServiceError(f"{field} must be at most {max_len} characters")
     return value
 
 

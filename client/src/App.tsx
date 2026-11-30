@@ -16,6 +16,7 @@ import { Panel } from './components/Panel/Panel';
 import type { PanelSize } from './components/Panel/Panel';
 import { SettingsPanelBody, SettingsPanelHeader } from './components/Panel/SettingsPanel';
 import type { SettingsView } from './components/Panel/SettingsPanel';
+import { SelectedTaskContext } from './lib/selectedTask';
 import { TaskPanelActions, TaskPanelBody, TaskPanelHeader } from './components/Panel/TaskPanel';
 import { Sidebar } from './components/Sidebar/Sidebar';
 import { Topbar } from './components/Topbar/Topbar';
@@ -23,7 +24,7 @@ import { useAppData } from './hooks/useAppData';
 import { useIsMobile } from './hooks/useIsMobile';
 import { useIsNarrow } from './hooks/useIsNarrow';
 import { api, setUnauthorizedHandler } from './lib/api';
-import { canGoBack, goBack, pushEntry } from './lib/panelHistory';
+import { canGoBack, canGoForward, goBack, pushEntry, takeForward } from './lib/panelHistory';
 import { applyAccent, applyDueColors } from './lib/theme';
 import type { StateResponse, Task, TaskFilter } from './lib/types';
 import { cx, MSG } from './lib/utils';
@@ -116,6 +117,8 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [panelStack, setPanelStack] = useState<PanelEntry[]>([]);
+  // Entries Back stepped over (nearest last); any new opening discards them.
+  const [forwardStack, setForwardStack] = useState<PanelEntry[]>([]);
   const [lastSidePanel, setLastSidePanel] = useState<PanelEntry | null>(null);
   const [panelMounted, setPanelMounted] = useState(false);
   const [panelClosing, setPanelClosing] = useState(false);
@@ -184,6 +187,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   // (deleted, or replaced by its next occurrence) — so every opening starts fresh.
   useEffect(() => {
     if (data && panelStack.length > 0 && !targetOpen) setPanelStack([]);
+    if (panelStack.length === 0) setForwardStack(f => (f.length > 0 ? [] : f));
   }, [data, panelStack, targetOpen]);
 
   // The panel keeps rendering its last content while it fades out, since sidePanel
@@ -230,17 +234,23 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const showingDayCalendar = !!displayedDayCalendarDate;
 
   const pushPanel = useCallback(
-    (entry: PanelEntry) => setPanelStack(stack => pushEntry(stack, entry, entriesEqual)),
+    (entry: PanelEntry) => {
+      setForwardStack([]);
+      setPanelStack(stack => pushEntry(stack, entry, entriesEqual));
+    },
     [],
   );
   const openDetail = useCallback((task: Task) => pushPanel({ type: 'task', taskId: task.id }), [pushPanel]);
   // The gear closes settings when it's already showing; otherwise it opens it (a new step).
   const toggleSettings = useCallback(
-    () => setPanelStack(stack =>
-      stack[stack.length - 1]?.type === 'settings'
-        ? []
-        : pushEntry(stack, { type: 'settings', view: null }, entriesEqual),
-    ),
+    () => {
+      setForwardStack([]);
+      setPanelStack(stack =>
+        stack[stack.length - 1]?.type === 'settings'
+          ? []
+          : pushEntry(stack, { type: 'settings', view: null }, entriesEqual),
+      );
+    },
     [],
   );
   // Each settings view switch is its own history step.
@@ -256,11 +266,19 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     (entry: PanelEntry) => entry.type !== 'task' || !!data?.tasks.some(t => t.id === entry.taskId),
     [data],
   );
-  const goBackInPanel = useCallback(
-    () => setPanelStack(stack => goBack(stack, isEntryValid)),
-    [isEntryValid],
-  );
+  const goBackInPanel = useCallback(() => {
+    const top = panelStack[panelStack.length - 1];
+    if (top) setForwardStack(f => [...f, top].slice(-20));
+    setPanelStack(goBack(panelStack, isEntryValid));
+  }, [panelStack, isEntryValid]);
+  const goForwardInPanel = useCallback(() => {
+    const taken = takeForward(forwardStack, isEntryValid);
+    if (!taken) return;
+    setForwardStack(taken.rest);
+    setPanelStack(pushEntry(panelStack, taken.entry, entriesEqual));
+  }, [forwardStack, panelStack, isEntryValid]);
   const backAvailable = canGoBack(panelStack, isEntryValid);
+  const forwardAvailable = canGoForward(forwardStack, isEntryValid);
 
   // Route changes should reset the panel outright, not play its slide-out
   // animation over whatever view we just navigated to.
@@ -292,7 +310,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   }, [location, closeDetailImmediate]);
 
   return (
-    <>
+    <SelectedTaskContext.Provider value={currentTask?.id ?? null}>
       <Sidebar
         data={data}
         filter={filter}
@@ -319,6 +337,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
           settingsOpen={showingSettingsNow}
           onSettingsClick={toggleSettings}
           onOpenDayCalendar={openDayCalendar}
+          openDayDate={sidePanel?.type === 'day-calendar' ? sidePanel.date : null}
         />
         <main className={cx(styles.main, panelMounted && styles.mainWithPanel)}>
 
@@ -374,7 +393,8 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               onResize={handlePanelResize}
               resizable={!isNarrow}
               onBack={backAvailable ? goBackInPanel : undefined}
-              headerFirstLine={showingSettings ? 'calc(var(--theme-w) + 2 * var(--border-w))' : undefined}
+              onForward={forwardAvailable ? goForwardInPanel : undefined}
+              showHistory
               header={
                 showingSettings
                   ? (
@@ -419,7 +439,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
           )}
         </main>
       </div>
-    </>
+    </SelectedTaskContext.Provider>
   );
 };
 

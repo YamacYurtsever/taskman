@@ -22,4 +22,17 @@ const goBack = <T,>(stack: T[], isValid: (entry: T) => boolean): T[] => {
 const canGoBack = <T,>(stack: T[], isValid: (entry: T) => boolean): boolean =>
   stack.slice(0, -1).some(isValid);
 
-export { canGoBack, goBack, pushEntry };
+// Forward entries are the ones Back stepped over, nearest last. Takes the nearest valid
+// one (dropping invalid ones on the way) and returns it with what remains, or null.
+const takeForward = <T,>(forward: T[], isValid: (entry: T) => boolean): { entry: T; rest: T[] } | null => {
+  const rest = [...forward];
+  while (rest.length > 0) {
+    const entry = rest.pop() as T;
+    if (isValid(entry)) return { entry, rest };
+  }
+  return null;
+};
+
+const canGoForward = <T,>(forward: T[], isValid: (entry: T) => boolean): boolean => forward.some(isValid);
+
+export { canGoBack, canGoForward, goBack, pushEntry, takeForward };

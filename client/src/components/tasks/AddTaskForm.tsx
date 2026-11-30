@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LayersIcon, PlusIcon, RepeatIcon } from '../icons';
 import { API } from '../../lib/api';
-import { cx, MSG } from '../../lib/utils';
+import { cx, MAX_TASK_NAME_LENGTH, MSG } from '../../lib/utils';
 import styles from './Tasks.module.css';
 import type { Action } from './Tasks.shared';
 
@@ -61,6 +61,7 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
       <input
         type="text"
         placeholder={MSG.addTask}
+        maxLength={MAX_TASK_NAME_LENGTH}
         value={name}
         onChange={e => setName(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && submit()}
