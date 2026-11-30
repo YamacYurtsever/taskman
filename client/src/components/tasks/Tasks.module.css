@@ -621,7 +621,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--sp-sm);
+  gap: var(--sp);
 }
 
 .inlineAddSeriesGroup:not(:last-child) {
@@ -636,13 +636,9 @@
   flex-shrink: 0;
 }
 
-/* The ↻ is a cell the same size as the stack toggle on the row above (icon width, gap, and
-   its own divider), and its group uses the row's own gap, so the two rows line up
-   column for column: dividers at the same x, inputs starting at the same x. */
-.inlineAddSeriesGroup:first-child {
-  gap: var(--sp);
-}
-
+/* The ↻ and × labels are cells the same width as the stack toggle on the row above (icon
+   width, gap, and the toggle's divider, which these cells leave out), and the groups use
+   the row's own gap, so the inputs start at the same x as the row above. */
 .inlineAddSeriesLead {
   align-self: stretch;
   display: flex;
@@ -650,7 +646,6 @@
   justify-content: center;
   width: calc(var(--icon-w) + var(--sp) + var(--border-w));
   padding-right: var(--sp);
-  border-right: var(--border-w) solid var(--border);
 }
 
 .inlineAddNumber {

@@ -87,7 +87,7 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
             className={styles.inlineAddSeriesGroup}
             title={recurring ? 'Not used: a recurring task makes one occurrence at a time' : 'Number of tasks to create'}
           >
-            <span className={styles.inlineAddSeriesLabel}>×</span>
+            <span className={cx(styles.inlineAddSeriesLabel, styles.inlineAddSeriesLead)}>×</span>
             {/* A recurring task has no count: the field stays (still a number input, so it keeps
                 its box styling) but is uneditable and shows an en dash placeholder. The typed
                 count is kept, so switching back to a fixed count restores it. */}
