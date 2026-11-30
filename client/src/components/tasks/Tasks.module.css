@@ -597,11 +597,15 @@
   height: var(--icon-w);
 }
 
-/* Hover doesn't resize the icons; it just turns them accent. (Toggled-on buttons are
-   already accent via .inlineAddToggleActive.) */
+/* Hover doesn't resize the icons; it moves their color part-way toward the accent. A
+   toggled-on button is already at the full accent and stays there. */
 .inlineAddBtn:hover,
 .inlineAddToggle:hover,
 .inlineAddRecurToggle:hover {
+  color: color-mix(in srgb, var(--accent) 60%, var(--text-3));
+}
+
+.inlineAddToggleActive:hover {
   color: var(--accent);
 }
 
@@ -667,6 +671,12 @@
 
 /* Not applicable (e.g. the count of a recurring task): the box stays fully visible, just
    uneditable — a muted value, left-aligned like the number it replaces, on a light fill. */
+/* The global :focus-visible accent ring ties with a plain class's `outline: none` and wins,
+   so switch it off explicitly (the form shouldn't light up accent while typing). */
+.inlineAddNumber:focus-visible {
+  outline: none;
+}
+
 .inlineAddNumber:disabled {
   background: var(--primary-bg);
   color: var(--text-3);

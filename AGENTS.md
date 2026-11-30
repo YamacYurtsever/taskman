@@ -182,6 +182,7 @@ CSS gotchas learned the hard way:
 - The global reset sets `box-sizing: border-box`; opt into `content-box` when padding should add to a `min-height`.
 - A module rule can lose to a global one of equal specificity depending on stylesheet order (e.g. `.action-btn` sizing); use a more specific selector like `.row > .revoke`.
 - Positioned elements paint above non-positioned siblings. Hairlines drawn as the *next* sibling's `box-shadow` (the settings capsule) need every sibling positioned, or the earlier one covers the line.
+- The global `:where(input, textarea, …):focus-visible` accent ring ties on specificity with a plain class's `outline: none` (the `:focus-visible` adds a pseudo-class) and can win; to remove it from a control, set `outline: none` on `.x:focus-visible`. Check the computed `outline`, not just `border-color`, when testing focus styling.
 - Form controls don't inherit the font; set `font: inherit` before any `em` math on an input.
 - An SVG inside a narrow flex button is a shrinkable flex item; add `flex-shrink: 0` if it must keep its size.
 - Icons drawn on a 24-unit grid render thinner than 16-unit-grid ones at the same size (a 1.8 stroke scales to 1.2px at 16px); use a stroke of about 2.7 (1.8 × 24/16) on a 24-grid icon to match, and scale it down if you enlarge the icon.

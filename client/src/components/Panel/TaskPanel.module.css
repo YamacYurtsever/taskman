@@ -115,6 +115,10 @@
   resize: vertical;
 }
 
+.textarea:focus-visible {
+  outline: none; /* beats the global accent focus ring, which a plain `outline: none` doesn't */
+}
+
 .descView {
   composes: contentBox from './Panel.module.css';
   border: var(--border-w) solid transparent;
