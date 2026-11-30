@@ -21,6 +21,8 @@ type Task = {
   description: string;
   flagged: boolean;
   recurIntervalDays: number | null;
+  // Weekly on these days, 0 (Monday) to 6 (Sunday); null unless the task repeats by weekday.
+  recurWeekdays: number[] | null;
 };
 
 type StateResponse = {

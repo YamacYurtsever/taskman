@@ -58,6 +58,7 @@ def _task_view(data: dict, task: dict) -> dict:
         "doneAt": task.get("doneAt"),
         "flagged": task.get("flagged", False),
         "recurIntervalDays": task.get("recurIntervalDays"),
+        "recurWeekdays": task.get("recurWeekdays"),
         "description": task.get("description", ""),
     }
 
@@ -149,7 +150,7 @@ def t_get_daysheet(ctx: Ctx, args: dict):
 def t_add_task(ctx: Ctx, args: dict):
     return _ensure(tasks.add_task(
         args.get("list", ""), args.get("name", ""), args.get("due"),
-        args.get("recurIntervalDays"), email=ctx.email, tz_name=ctx.tz,
+        args.get("recurIntervalDays"), args.get("recurWeekdays"), email=ctx.email, tz_name=ctx.tz,
     ))
 
 
@@ -160,7 +161,8 @@ def t_edit_task(ctx: Ctx, args: dict):
         current["id"],
         args.get("name") or current["name"],
         args.get("due"), "due" in args,
-        args.get("recurIntervalDays"), "recurIntervalDays" in args,
+        args.get("recurIntervalDays"), "recurIntervalDays" in args or "recurWeekdays" in args,
+        args.get("recurWeekdays"),
         email=ctx.email, tz_name=ctx.tz,
     ))
 
@@ -244,6 +246,12 @@ def _schema(properties: dict, required: list[str] | None = None) -> dict:
 _STR = {"type": "string"}
 _TASK_ID = {"type": "string", "description": "Task id, as returned by list_tasks"}
 _DATE = {"type": "string", "description": "Date as YYYY-MM-DD"}
+_WEEKDAYS = {
+    "type": "array",
+    "items": {"type": "integer", "minimum": 0, "maximum": 6},
+    "minItems": 1,
+    "description": "Make the task recur weekly on these days, 0 (Monday) to 6 (Sunday)",
+}
 
 TOOLS: dict[str, dict] = {}
 
@@ -271,13 +279,16 @@ _tool("add_task", "write", "Add a task to an existing list.", _schema({
     "name": _STR,
     "due": _DATE,
     "recurIntervalDays": {"type": "integer", "minimum": 1, "description": "Make the task recur every N days"},
+    "recurWeekdays": _WEEKDAYS,
 }, ["list", "name"]), t_add_task)
 _tool("edit_task", "write",
-      "Rename a task and/or change its due date or recurrence. Pass null for due/recurIntervalDays to clear.",
+      "Rename a task and/or change its due date or recurrence. Recurrence is replaced as a whole: "
+      "give recurIntervalDays or recurWeekdays (not both); pass null for due or both recurrence fields to clear.",
       _schema({
           "taskId": _TASK_ID, "name": _STR,
           "due": {"type": ["string", "null"], "description": "YYYY-MM-DD or null"},
           "recurIntervalDays": {"type": ["integer", "null"], "minimum": 1},
+          "recurWeekdays": {**_WEEKDAYS, "type": ["array", "null"]},
       }, ["taskId"]), t_edit_task)
 _tool("complete_task", "write", "Mark a task done (logs to the daysheet; recurring tasks roll forward).",
       _schema({"taskId": _TASK_ID}, ["taskId"]), t_complete_task)

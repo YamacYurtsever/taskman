@@ -362,6 +362,15 @@ class ToolTest(McpTestCase):
             self.assertIn("New", [x["name"] for x in saved["tasks"]])
 
         with saved_db(self.db) as saved:
+            self.call(t, "add_task", {"list": "List A", "name": "Gym", "due": "2026-06-01", "recurWeekdays": [0, 3]})
+            self.assertEqual(saved["tasks"][-1]["recurWeekdays"], [0, 3])
+
+        with saved_db(self.db) as saved:
+            reply = self.call(t, "edit_task", {"taskId": "t1", "recurWeekdays": [2]})
+            self.assertFalse(reply["result"]["isError"])
+            self.assertEqual(saved["tasks"][0]["recurWeekdays"], [2])
+
+        with saved_db(self.db) as saved:
             self.call(t, "edit_task", {"taskId": "t1", "due": None})
             self.assertEqual(saved["tasks"][0]["name"], "Task A")
             self.assertIsNone(saved["tasks"][0]["due"])

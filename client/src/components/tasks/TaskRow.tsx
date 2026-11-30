@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { CheckIcon, ContinueIcon, DeleteIcon, DuplicateIcon, EditIcon, MoveIcon, NoteIcon, RepeatIcon, SkipIcon } from '../icons';
+import { CalendarIcon, CheckIcon, ContinueIcon, DeleteIcon, DuplicateIcon, EditIcon, MoveIcon, NoteIcon, RepeatIcon, SkipIcon } from '../icons';
 import { API } from '../../lib/api';
 import { checkboxProgress } from '../../lib/markdown';
 import { useSelectedTaskId } from '../../lib/selectedTask';
-import { MAX_TASK_NAME_LENGTH, cx, formatDue, sortByName } from '../../lib/utils';
+import { MAX_TASK_NAME_LENGTH, cx, formatDue, isRecurring, sortByName, weekdaySummary } from '../../lib/utils';
 import dueStyles from './DueDate.module.css';
 import styles from './Tasks.module.css';
 import type { TaskRowProps } from './Tasks.shared';
+import { WeekdayPicker } from './WeekdayPicker';
 
 const submitOnEnter =
   (save: () => void, cancel: () => void) =>
@@ -30,6 +31,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
   const [name, setName] = useState(task.name);
   const [due, setDue] = useState(task.due || '');
   const [recur, setRecur] = useState(String(task.recurIntervalDays ?? ''));
+  const [weekdays, setWeekdays] = useState<number[]>(task.recurWeekdays ?? []);
   const [newList, setNewList] = useState(listName);
   const [toggling, setToggling] = useState(false);
 
@@ -62,12 +64,17 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
     const newName = name.trim();
     if (!newName) return;
 
+    // A weekday task keeps repeating by weekday and needs at least one day left.
+    if (task.recurWeekdays && weekdays.length === 0) return;
+
     const recurTrimmed = recur.trim();
     await act(API.edit, {
       taskId: task.id,
       newName,
       due: due || null,
-      recurIntervalDays: recurTrimmed ? Number(recurTrimmed) : null,
+      ...(task.recurWeekdays
+        ? { recurWeekdays: weekdays }
+        : { recurIntervalDays: recurTrimmed ? Number(recurTrimmed) : null }),
     });
     setMode('view');
   };
@@ -100,6 +107,12 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
             value={due}
             onChange={e => setDue(e.target.value)}
           />
+          {task.recurWeekdays && (
+            <div className={styles.taskEditRecurGroup} title="Repeat weekly on these days">
+              <CalendarIcon className={styles.taskEditRecurIcon} />
+              <WeekdayPicker value={weekdays} onChange={setWeekdays} compact />
+            </div>
+          )}
           {task.recurIntervalDays && (
             <label className={styles.taskEditRecurGroup} title="Repeat every N days">
               <span className={styles.taskEditRecurLabel}>↻</span>
@@ -179,7 +192,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
             <ContinueIcon />
           </button>
         )}
-        {!task.doneAt && task.recurIntervalDays && (
+        {!task.doneAt && isRecurring(task) && (
           <button
             className="action-btn skp"
             title="Skip"
@@ -197,9 +210,13 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
       <button type="button" className={styles.taskBody} onClick={() => openDetail(task)}>
         <div className={styles.taskNameRow}>
           <span className={styles.taskName}>{task.name}</span>
-          {(task.description || task.recurIntervalDays) && (
+          {(task.description || isRecurring(task)) && (
             <div className={styles.taskIcons}>
-              {task.recurIntervalDays && <RepeatIcon className={styles.repeatIcon} />}
+              {isRecurring(task) && (
+                <span title={task.recurWeekdays ? `Every ${weekdaySummary(task.recurWeekdays)}` : `Every ${task.recurIntervalDays} days`}>
+                  <RepeatIcon className={styles.repeatIcon} />
+                </span>
+              )}
               {task.description && <NoteIcon className={styles.noteIcon} />}
             </div>
           )}

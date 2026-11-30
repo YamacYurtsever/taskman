@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { LayersIcon, PlusIcon, RepeatIcon } from '../icons';
+import { CalendarIcon, LayersIcon, PlusIcon, RepeatIcon } from '../icons';
 import { API } from '../../lib/api';
 import { cx, MAX_TASK_NAME_LENGTH, MSG } from '../../lib/utils';
+import { WeekdayPicker } from './WeekdayPicker';
 import styles from './Tasks.module.css';
 import type { Action } from './Tasks.shared';
 
@@ -17,17 +18,22 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
   const [due, setDue] = useState('');
   const [intervalDays, setIntervalDays] = useState('1');
   const [count, setCount] = useState('1');
+  // Pick weekdays (0 = Monday) instead of a day interval. With ∞ on this is a task that
+  // repeats weekly on those days; with a count, that many tasks on the next matching days.
+  const [byWeekday, setByWeekday] = useState(false);
+  const [weekdays, setWeekdays] = useState<number[]>([]);
+  const needsWeekdays = mode === 'batch' && byWeekday && weekdays.length === 0;
 
   const submit = async () => {
     const trimmed = name.trim();
-    if (!trimmed) return;
+    if (!trimmed || needsWeekdays) return;
 
     if (mode === 'batch' && recurring) {
       const ok = await act(API.add, {
         list: listName,
         name: trimmed,
         due: due || null,
-        recurIntervalDays: Number(intervalDays),
+        ...(byWeekday ? { recurWeekdays: weekdays } : { recurIntervalDays: Number(intervalDays) }),
       });
       if (!ok) return;
     } else if (mode === 'batch') {
@@ -35,8 +41,8 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
         list: listName,
         name: trimmed,
         startDue: due || null,
-        intervalDays: Number(intervalDays),
         count: Number(count),
+        ...(byWeekday ? { weekdays } : { intervalDays: Number(intervalDays) }),
       });
       if (!ok) return;
     } else {
@@ -68,27 +74,70 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
       />
       <input type="date" value={due} onChange={e => setDue(e.target.value)} />
 
-      <button className={styles.inlineAddBtn} onClick={submit}>
+      <button
+        className={cx(styles.inlineAddBtn, needsWeekdays && styles.inlineAddBtnOff)}
+        title={needsWeekdays ? 'Pick at least one day' : undefined}
+        aria-disabled={needsWeekdays}
+        onClick={submit}
+      >
         <PlusIcon />
       </button>
 
       {mode === 'batch' && (
         <div className={styles.inlineAddSeriesRow}>
-          <label className={styles.inlineAddSeriesGroup} title="Days between each task">
-            <span className={cx(styles.inlineAddSeriesLabel, styles.inlineAddSeriesLead)}>↻</span>
-            <input
-              className={styles.inlineAddNumber}
-              type="number"
-              min={1}
-              value={intervalDays}
-              onChange={e => setIntervalDays(e.target.value)}
-            />
-          </label>
-          <label
+          <div
+            className={styles.inlineAddSeriesGroup}
+            title={byWeekday ? 'Days of the week' : 'Days between each task'}
+          >
+            {/* The ↻ doubles as a toggle: pressed, it becomes a calendar icon and the days-between
+                input is swapped for one button per weekday. */}
+            <button
+              type="button"
+              className={cx(
+                styles.inlineAddSeriesLabel,
+                styles.inlineAddSeriesLead,
+                styles.inlineAddSeriesToggle,
+                byWeekday && styles.inlineAddToggleActive,
+              )}
+              title={byWeekday ? 'Switch to days between' : 'Pick days of the week instead'}
+              aria-pressed={byWeekday}
+              onClick={() => setByWeekday(v => !v)}
+            >
+              {byWeekday ? <CalendarIcon /> : '↻'}
+            </button>
+            {byWeekday ? (
+              <WeekdayPicker value={weekdays} onChange={setWeekdays} />
+            ) : (
+              <input
+                className={styles.inlineAddNumber}
+                type="number"
+                min={1}
+                aria-label="Days between each task"
+                value={intervalDays}
+                onChange={e => setIntervalDays(e.target.value)}
+              />
+            )}
+          </div>
+          <div
             className={styles.inlineAddSeriesGroup}
             title={recurring ? 'Not used: a recurring task makes one occurrence at a time' : 'Number of tasks to create'}
           >
-            <span className={cx(styles.inlineAddSeriesLabel, styles.inlineAddSeriesLead)}>×</span>
+            {/* The × doubles as the recurring toggle: pressed, it becomes the repeat icon and
+                the count is switched off. */}
+            <button
+              type="button"
+              className={cx(
+                styles.inlineAddSeriesLabel,
+                styles.inlineAddSeriesLead,
+                styles.inlineAddSeriesToggle,
+                recurring && styles.inlineAddToggleActive,
+              )}
+              title={recurring ? 'Switch to fixed count' : 'Make this a recurring task instead'}
+              aria-pressed={recurring}
+              onClick={() => setRecurring(r => !r)}
+            >
+              {recurring ? <RepeatIcon /> : '×'}
+            </button>
             {/* A recurring task has no count: the field stays (still a number input, so it keeps
                 its box styling) but is uneditable and shows an en dash placeholder. The typed
                 count is kept, so switching back to a fixed count restores it. */}
@@ -96,20 +145,13 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
               className={styles.inlineAddNumber}
               type="number"
               min={1}
+              aria-label="Number of tasks to create"
               value={recurring ? '' : count}
               placeholder={recurring ? '–' : undefined}
               disabled={recurring}
               onChange={e => setCount(e.target.value)}
             />
-          </label>
-          <button
-            type="button"
-            className={cx(styles.inlineAddRecurToggle, recurring && styles.inlineAddToggleActive)}
-            title={recurring ? 'Switch to fixed count' : 'Make this a recurring task instead'}
-            onClick={() => setRecurring(r => !r)}
-          >
-            <RepeatIcon />
-          </button>
+          </div>
         </div>
       )}
     </div>

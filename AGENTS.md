@@ -142,8 +142,9 @@ Google OAuth is the only login (no local password). The same flow retrieves the 
 - **Completion:** `done_task` sets `doneAt`, logs a `done` daysheet entry, removes the same-day `continue` entry, and clears `flagged`.
 - **Flag:** `flagged` is a plain boolean ("planned for today") that persists across days; flagged tasks sort first within their list. Toggled by right-clicking the row (no button; the context menu is suppressed).
 - **Pinned lists:** `pinned` lists appear in every day's daysheet even without entries; `GET /api/daysheet` returns them as `pinnedSections`.
-- **Batch add (`add_task_series`):** the trailing number of the typed name is detected and incremented with its zero-padding preserved (`LEC 01` → `LEC 02`…); with no trailing number it appends ` 2`, ` 3`…. `due_i = start_due + i × interval_days`, max 100 tasks, written in one load/save. Skipping an occurrence is deliberately not a feature — delete the task afterward.
+- **Batch add (`add_task_series`):** the trailing number of the typed name is detected and incremented with its zero-padding preserved (`LEC 01` → `LEC 02`…); with no trailing number it appends ` 2`, ` 3`…. `due_i = start_due + i × interval_days` (or, with `weekdays`, the next `count` dates falling on those days, the first being the start itself when it matches; the start defaults to today), max 100 tasks, written in one load/save. Skipping an occurrence is deliberately not a feature — delete the task afterward.
 - **Recurring (`recurIntervalDays`):** completing or skipping deletes the occurrence and spawns the next via `_replace_with_next_occurrence` (new id, due date rolled forward from the occurrence's *own* due date, falling back to today; no catch-up). Completing logs to the daysheet; skipping doesn't. A completed occurrence never enters the done list, so re-completing it fails with "not found". The description's checklist is reset for the next occurrence (`reset_checkboxes` unticks `- [x]`/`- [X]`). Recurrence is created from a mode of the batch-add row.
+- **Weekday recurring (`recurWeekdays`):** the alternative to `recurIntervalDays` — a sorted, unique list of weekdays, `0` Monday … `6` Sunday, repeating weekly; a task has one or the other (`_recurrence` rejects both). The next occurrence is the first chosen day strictly after the occurrence's own due date (today when it has none), with the same no-catch-up, daysheet, skip, and checklist-reset rules as the interval kind. Adding one with no due date starts it on the next chosen day, today included; a given due date is kept even when it isn't a chosen day. Editing replaces the recurrence as a whole (the field not given is cleared); `edit_task` treats either field in the request as a recurrence update. The batch-add row's ↻ cell toggles weekday mode (calendar icon plus seven day buttons, `WeekdayPicker`): with ∞ it creates one weekday-recurring task, with a count it creates a series on the next matching days. The edit row shows the same picker for weekday tasks. The MCP `add_task`/`edit_task` tools take `recurWeekdays`.
 
 ### Google Calendar
 
@@ -205,7 +206,7 @@ CSS gotchas learned the hard way:
 
 ### Task rows and cards
 
-`TaskRow` shows the name, a due label, a description icon, a right-edge progress bar for checklist completion, and a flag border. The due label, flag border, progress bar, and every button's hover all use the task's due-state color (past, today, or future/accent), set per row as `--due-color` / `--due-bg`; completed rows stay on the accent. The row also hosts the recurring marker, a skip button (recurring, non-done rows only, behind `confirm()`), and the edit/move/duplicate/delete actions. `AddTaskForm` has single and batch modes (the batch row's ↻ and × cells are the same width as the stack toggle above, without its divider, with each input flush against its cell, so the days-between input starts exactly under the stack toggle's divider and the times input ends under the date field's divider, with no separator before the ∞; the + and ∞ buttons line up on the right); recurring mode (the ∞ toggle) lives in the batch row, where the count field stays as a visible box but becomes uneditable with a muted em dash (`—`) placeholder, since a recurring task has no count (it must remain `type="number"`: a `type="text"` input in the add row matches the borderless `.inlineAdd input[type=text]` rule and loses its box; the typed count is kept for when it's switched back).
+`TaskRow` shows the name, a due label, a description icon, a right-edge progress bar for checklist completion, and a flag border. The due label, flag border, progress bar, and every button's hover all use the task's due-state color (past, today, or future/accent), set per row as `--due-color` / `--due-bg`; completed rows stay on the accent. The row also hosts the recurring marker, a skip button (recurring, non-done rows only, behind `confirm()`), and the edit/move/duplicate/delete actions. `AddTaskForm` has single and batch modes (the batch row's ↻ and × cells are the same width as the stack toggle above, without its divider, with each input flush against its cell, so the days-between input starts exactly under the stack toggle's divider, and the times input grows to the row's right edge); recurring mode lives in the batch row as a toggle on the × cell (pressed, it becomes the ∞ icon in the accent color), where the count field stays as a visible box but becomes uneditable with a muted em dash (`—`) placeholder, since a recurring task has no count (it must remain `type="number"`: a `type="text"` input in the add row matches the borderless `.inlineAdd input[type=text]` rule and loses its box; the typed count is kept for when it's switched back).
 
 ### Side panel
 
@@ -278,7 +279,7 @@ All routes require a session except where noted. Mutations are `POST` with a JSO
   "lists":    [{ "id": "uuid", "name": "COMP3131", "groupId": "uuid | null", "pinned": false }],
   "tasks":    [{ "id": "uuid", "name": "Finish Assignment 5", "listId": "uuid", "due": "2026-04-30 | null",
                 "doneAt": "2026-04-26T04:32:05Z | null", "description": "", "flagged": false,
-                "recurIntervalDays": "7 | null" }],
+                "recurIntervalDays": "7 | null", "recurWeekdays": "[0, 2, 4] | null" }],
   "daysheet": [{ "id": "uuid", "datetime": "2026-04-26T04:32:05Z", "listId": "uuid",
                 "type": "log | continue | done", "text": "Talked with Baba" }]
 }
@@ -344,12 +345,12 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 18. **Settings panel** ✅ — replaced the dropdown with a side panel and icon capsule. *Manual check open.*
 19. **Panel back button** ✅ — panel history stack and a Back button. *Manual check open.*
 20. **Configurable due colors & Appearance view** ✅ — past/today/future colors, dark mode moved into Appearance. *Manual check open.*
+21. **Weekday recurring tasks** ✅ — repeat weekly on chosen days; weekday picker in the add and edit rows, weekday batches, MCP support. *Manual check open: in the batch row press ↻ for the calendar icon and the day buttons; with ∞ add a task on e.g. Mon/Wed/Fri and complete or skip it to confirm it rolls to the next chosen day; with a count add a series and check the dates; edit a weekday task's days from its edit row; the row's repeat icon tooltip lists the days.*
 
 ---
 
 ## Future
 
-- Day of the week based recurring tasks
 - Daysheet analytics - skip days with no daysheet entry
 - Native calendar (or at least a visual wrapper)
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?

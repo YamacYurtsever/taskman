@@ -448,6 +448,58 @@ class ApiTest(unittest.TestCase):
         self.assert_ok(res)
         self.assertEqual(saved["tasks"][0]["recurIntervalDays"], 7)
 
+    def test_add_task_with_recur_weekdays(self):
+        with (
+            saved_db(make_db()) as saved,
+            patch("server.db.new_id", return_value="task-new"),
+        ):
+            res = self.post("/api/add", {
+                "list": "List A",
+                "name": "Gym",
+                "due": "2026-04-20",
+                "recurWeekdays": [4, 0],
+            })
+
+        self.assert_ok(res)
+        self.assertEqual(saved["tasks"][0]["recurWeekdays"], [0, 4])
+
+    def test_add_task_rejects_interval_and_weekdays_together(self):
+        with saved_db(make_db()):
+            res = self.post("/api/add", {
+                "list": "List A",
+                "name": "Gym",
+                "recurIntervalDays": 7,
+                "recurWeekdays": [0],
+            })
+
+        self.assert_error(res, "not both")
+
+    def test_edit_task_sets_recur_weekdays_via_either_field(self):
+        task = task_record(recur_interval_days=7)
+
+        with saved_db(make_db(task)) as saved:
+            res = self.post("/api/edit", {"taskId": "task-1", "newName": "Task A", "recurWeekdays": [1]})
+
+        self.assert_ok(res)
+        self.assertEqual(saved["tasks"][0]["recurWeekdays"], [1])
+        self.assertIsNone(saved["tasks"][0]["recurIntervalDays"])
+
+    def test_add_series_on_weekdays(self):
+        with (
+            saved_db(make_db()) as saved,
+            patch("server.db.new_id", side_effect=["a", "b"]),
+        ):
+            res = self.post("/api/add-series", {
+                "list": "List A",
+                "name": "LEC 01",
+                "startDue": "2026-04-20",
+                "count": 2,
+                "weekdays": [0, 2],
+            })
+
+        self.assert_ok(res)
+        self.assertEqual([t["due"] for t in saved["tasks"]], ["2026-04-20", "2026-04-22"])
+
     def test_edit_task_sets_recur_interval(self):
         with saved_db(make_db(TASK_1)) as saved:
             res = self.post("/api/edit", {
@@ -694,6 +746,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         task = res.get_json()["tasks"][0]
         self.assertIsNone(task["recurIntervalDays"])
+        self.assertIsNone(task["recurWeekdays"])
 
     # ─────────────────────────── List Routes ───────────────────────────
 

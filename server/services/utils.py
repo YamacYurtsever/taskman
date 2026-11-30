@@ -62,6 +62,19 @@ def add_days_to_date(date_str: str, days: int) -> str:
     return (datetime.strptime(date_str, DATE_FORMAT) + timedelta(days=days)).strftime(DATE_FORMAT)
 
 
+def next_weekday_date(date_str: str, weekdays: list[int], include_start: bool = False) -> str:
+    """The first date after date_str (or on it, with include_start) whose weekday is in weekdays.
+
+    Weekdays are 0 (Monday) to 6 (Sunday) and must not be empty.
+    """
+    start = datetime.strptime(date_str, DATE_FORMAT)
+    for offset in range(0 if include_start else 1, 8):
+        candidate = start + timedelta(days=offset)
+        if candidate.weekday() in weekdays:
+            return candidate.strftime(DATE_FORMAT)
+    raise ServiceError("no matching weekday")  # unreachable for a non-empty list
+
+
 def require_timezone(tz_name: str) -> str:
     try:
         ZoneInfo(tz_name)

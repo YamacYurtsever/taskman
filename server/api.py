@@ -292,6 +292,7 @@ def create_app(test_config=None):
                 "doneAt": t.get("doneAt"),
                 "flagged": t.get("flagged", False),
                 "recurIntervalDays": t.get("recurIntervalDays"),
+                "recurWeekdays": t.get("recurWeekdays"),
             }
             for t in data["tasks"]
         ]
@@ -371,6 +372,7 @@ def create_app(test_config=None):
             body.get("name", ""),
             body.get("due"),
             body.get("recurIntervalDays"),
+            body.get("recurWeekdays"),
             email=email,
             tz_name=tz_name,
         ))
@@ -387,6 +389,7 @@ def create_app(test_config=None):
             body.get("startDue", ""),
             body.get("intervalDays"),
             body.get("count"),
+            body.get("weekdays"),
             email=email,
             tz_name=tz_name,
         ))
@@ -403,7 +406,8 @@ def create_app(test_config=None):
             body.get("due"),
             "due" in body,
             body.get("recurIntervalDays"),
-            "recurIntervalDays" in body,
+            "recurIntervalDays" in body or "recurWeekdays" in body,
+            body.get("recurWeekdays"),
             email=email,
             tz_name=tz_name,
         ))

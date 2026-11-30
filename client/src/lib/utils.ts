@@ -6,6 +6,15 @@ const MAX_NAME_LENGTH = 15;
 // Longest task name; the server enforces the same limit.
 const MAX_TASK_NAME_LENGTH = 50;
 const MS_PER_DAY = 86_400_000;
+
+// Weekdays are numbered 0 (Monday) to 6 (Sunday), as on the server.
+const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+const isRecurring = (task: Pick<Task, 'recurIntervalDays' | 'recurWeekdays'>) =>
+  !!(task.recurIntervalDays || task.recurWeekdays?.length);
+
+// "Mon, Wed, Fri" for a task's tooltip.
+const weekdaySummary = (days: number[]) => days.map(d => WEEKDAY_NAMES[d].slice(0, 3)).join(', ');
 const OTHERS_RE = /^others?$/i;
 
 const MSG = {
@@ -139,6 +148,9 @@ const formatDue = (due: string, today: string) => {
 export {
   MAX_NAME_LENGTH,
   MAX_TASK_NAME_LENGTH,
+  WEEKDAY_NAMES,
+  isRecurring,
+  weekdaySummary,
   MSG,
   cx,
   localDateStr,

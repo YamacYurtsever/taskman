@@ -186,6 +186,184 @@ class TaskSeriesTest(unittest.TestCase):
         assert_error(result, "invalid date")
 
 
+class TaskWeekdayRecurrenceTest(unittest.TestCase):
+    # 2026-04-20 is a Monday and 2026-04-26 (TODAY) a Sunday. Weekdays are 0 = Monday.
+
+    def test_add_task_stores_sorted_unique_weekdays(self):
+        with saved_db(make_db()) as saved, patch("server.db.new_id", return_value="new-id"):
+            result = add_task("List A", "Gym", "2026-04-20", None, [4, 0, 0, 2])
+
+        assert_ok(result)
+        self.assertEqual(saved["tasks"][0]["recurWeekdays"], [0, 2, 4])
+        self.assertIsNone(saved["tasks"][0]["recurIntervalDays"])
+
+    def test_add_task_without_due_starts_on_the_next_chosen_day(self):
+        with (
+            saved_db(make_db()) as saved,
+            patch("server.services.tasks.today_in_timezone", return_value=TODAY),
+            patch("server.db.new_id", return_value="new-id"),
+        ):
+            add_task("List A", "Gym", None, None, [0, 2])  # today is a Sunday
+
+        self.assertEqual(saved["tasks"][0]["due"], "2026-04-27")
+
+    def test_add_task_without_due_counts_today_when_it_matches(self):
+        with (
+            saved_db(make_db()) as saved,
+            patch("server.services.tasks.today_in_timezone", return_value=TODAY),
+            patch("server.db.new_id", return_value="new-id"),
+        ):
+            add_task("List A", "Gym", None, None, [6])  # Sunday
+
+        self.assertEqual(saved["tasks"][0]["due"], TODAY)
+
+    def test_add_task_keeps_a_due_date_that_is_not_a_chosen_day(self):
+        with saved_db(make_db()) as saved, patch("server.db.new_id", return_value="new-id"):
+            add_task("List A", "Gym", "2026-04-21", None, [0])  # a Tuesday
+
+        self.assertEqual(saved["tasks"][0]["due"], "2026-04-21")
+
+    def test_add_task_rejects_both_interval_and_weekdays(self):
+        with saved_db(make_db()):
+            result = add_task("List A", "Gym", None, 7, [0])
+
+        assert_error(result, "not both")
+
+    def test_add_task_rejects_invalid_weekdays(self):
+        for bad in ([], [7], [-1], ["mon"], [True], "0"):
+            with self.subTest(bad=bad), saved_db(make_db()):
+                assert_error(add_task("List A", "Gym", None, None, bad), "recurWeekdays must be")
+
+    def test_edit_task_sets_weekdays_and_clears_the_interval(self):
+        task = task_record(id="task-1", name="Task A", list_id="list-1", recur_interval_days=7)
+
+        with saved_db(make_db(task)) as saved:
+            result = edit_task("task-1", "Task A", recur_weekdays=[1, 3], update_recur=True)
+
+        assert_ok(result)
+        self.assertEqual(saved["tasks"][0]["recurWeekdays"], [1, 3])
+        self.assertIsNone(saved["tasks"][0]["recurIntervalDays"])
+
+    def test_edit_task_switches_from_weekdays_to_an_interval(self):
+        task = {**task_record(id="task-1", name="Task A", list_id="list-1"), "recurWeekdays": [0]}
+
+        with saved_db(make_db(task)) as saved:
+            edit_task("task-1", "Task A", recur_interval_days=3, update_recur=True)
+
+        self.assertEqual(saved["tasks"][0]["recurIntervalDays"], 3)
+        self.assertIsNone(saved["tasks"][0]["recurWeekdays"])
+
+    def test_edit_task_clears_all_recurrence(self):
+        task = {**task_record(id="task-1", name="Task A", list_id="list-1"), "recurWeekdays": [0]}
+
+        with saved_db(make_db(task)) as saved:
+            edit_task("task-1", "Task A", update_recur=True)
+
+        self.assertIsNone(saved["tasks"][0]["recurWeekdays"])
+        self.assertIsNone(saved["tasks"][0]["recurIntervalDays"])
+
+    def test_edit_task_leaves_weekdays_alone_when_recurrence_is_not_updated(self):
+        task = {**task_record(id="task-1", name="Task A", list_id="list-1"), "recurWeekdays": [0]}
+
+        with saved_db(make_db(task)) as saved:
+            edit_task("task-1", "Renamed")
+
+        self.assertEqual(saved["tasks"][0]["recurWeekdays"], [0])
+
+    def test_done_task_rolls_to_the_next_chosen_day_after_its_own_due(self):
+        task = {
+            **task_record(id="task-1", name="Gym", list_id="list-1", due="2026-04-20"),
+            "recurWeekdays": [0, 2, 4],
+        }
+
+        with (
+            saved_db(make_db(task)) as saved,
+            patch("server.services.tasks.today_in_timezone", return_value=TODAY),
+            patch("server.services.tasks.utc_now", return_value=NOW_DT),
+            patch("server.db.new_id", side_effect=["entry-1", "task-2"]),
+        ):
+            result = done_task("task-1")
+
+        assert_ok(result)
+        self.assertEqual(len(saved["tasks"]), 1)
+        spawned = saved["tasks"][0]
+        self.assertEqual(spawned["id"], "task-2")
+        self.assertEqual(spawned["due"], "2026-04-22")  # Monday -> Wednesday
+        self.assertEqual(spawned["recurWeekdays"], [0, 2, 4])
+        self.assertIsNone(spawned["recurIntervalDays"])
+        self.assertTrue(any(e["type"] == "done" for e in saved["daysheet"]))
+
+    def test_done_task_falls_back_to_today_when_there_is_no_due(self):
+        task = {**task_record(id="task-1", name="Gym", list_id="list-1"), "recurWeekdays": [0]}
+
+        with (
+            saved_db(make_db(task)) as saved,
+            patch("server.services.tasks.today_in_timezone", return_value=TODAY),
+            patch("server.services.tasks.utc_now", return_value=NOW_DT),
+            patch("server.db.new_id", side_effect=["entry-1", "task-2"]),
+        ):
+            done_task("task-1")
+
+        self.assertEqual(saved["tasks"][0]["due"], "2026-04-27")
+
+    def test_skip_task_rolls_forward_without_logging(self):
+        task = {
+            **task_record(id="task-1", name="Gym", list_id="list-1", due="2026-04-24"),
+            "recurWeekdays": [4],
+        }
+
+        with (
+            saved_db(make_db(task)) as saved,
+            patch("server.services.tasks.today_in_timezone", return_value=TODAY),
+            patch("server.db.new_id", return_value="task-2"),
+        ):
+            result = skip_task("task-1")
+
+        assert_ok(result)
+        self.assertEqual(saved["tasks"][0]["due"], "2026-05-01")  # Friday -> next Friday
+        self.assertEqual(saved["daysheet"], [])
+
+    def test_duplicate_task_copies_weekdays(self):
+        task = {**task_record(id="task-1", name="Gym", list_id="list-1"), "recurWeekdays": [1]}
+
+        with saved_db(make_db(task)) as saved, patch("server.db.new_id", return_value="dup"):
+            duplicate_task("task-1")
+
+        self.assertEqual(saved["tasks"][1]["recurWeekdays"], [1])
+
+    def test_add_task_series_on_weekdays_starts_on_a_matching_day(self):
+        with saved_db(make_db()) as saved, patch("server.db.new_id", side_effect=[f"id-{i}" for i in range(5)]):
+            # Start on a Tuesday (2026-04-21); Mon/Wed/Fri.
+            result = add_task_series("List A", "LEC 01", "2026-04-21", None, 5, [0, 2, 4])
+
+        assert_ok(result)
+        self.assertEqual(
+            [t["due"] for t in saved["tasks"]],
+            ["2026-04-22", "2026-04-24", "2026-04-27", "2026-04-29", "2026-05-01"],
+        )
+        self.assertEqual([t["name"] for t in saved["tasks"]][:2], ["LEC 01", "LEC 02"])
+
+    def test_add_task_series_on_weekdays_includes_a_matching_start_day(self):
+        with saved_db(make_db()) as saved, patch("server.db.new_id", side_effect=["a", "b"]):
+            add_task_series("List A", "Reading", "2026-04-20", None, 2, [0])
+
+        self.assertEqual([t["due"] for t in saved["tasks"]], ["2026-04-20", "2026-04-27"])
+
+    def test_add_task_series_on_weekdays_defaults_the_start_to_today(self):
+        with (
+            saved_db(make_db()) as saved,
+            patch("server.services.tasks.today_in_timezone", return_value=TODAY),
+            patch("server.db.new_id", side_effect=["a"]),
+        ):
+            add_task_series("List A", "Reading", "", None, 1, [0])
+
+        self.assertEqual(saved["tasks"][0]["due"], "2026-04-27")
+
+    def test_add_task_series_rejects_invalid_weekdays(self):
+        with saved_db(make_db()):
+            assert_error(add_task_series("List A", "LEC 01", "2026-04-20", None, 2, [9]), "recurWeekdays must be")
+
+
 class TaskEditTest(unittest.TestCase):
 
     def test_edit_task_renames_task(self):

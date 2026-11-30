@@ -10,6 +10,7 @@ from server.services.utils import (
     find_daysheet_entry,
     has_daysheet_entry,
     local_date_from_storage,
+    next_weekday_date,
     remove_daysheet_entries,
     require_hex_color,
     service,
@@ -26,6 +27,22 @@ from server.tests.utils import (
 
 
 class ServiceUtilsTest(unittest.TestCase):
+
+    def test_next_weekday_date_is_strictly_after_by_default(self):
+        # 2026-04-20 is a Monday.
+        self.assertEqual(next_weekday_date("2026-04-20", [0, 2]), "2026-04-22")  # Mon -> Wed
+        self.assertEqual(next_weekday_date("2026-04-22", [0, 2]), "2026-04-27")  # Wed -> next Mon
+
+    def test_next_weekday_date_single_day_is_a_week_later(self):
+        self.assertEqual(next_weekday_date("2026-04-20", [0]), "2026-04-27")
+
+    def test_next_weekday_date_wraps_past_sunday_and_month_end(self):
+        self.assertEqual(next_weekday_date("2026-04-26", [0]), "2026-04-27")  # Sun -> Mon
+        self.assertEqual(next_weekday_date("2026-04-30", [4]), "2026-05-01")  # Thu -> Fri
+
+    def test_next_weekday_date_can_include_the_start(self):
+        self.assertEqual(next_weekday_date("2026-04-20", [0, 2], include_start=True), "2026-04-20")
+        self.assertEqual(next_weekday_date("2026-04-21", [0, 2], include_start=True), "2026-04-22")
 
     # ─────────────────────────── Service Helpers ───────────────────────────
 
