@@ -80,7 +80,9 @@
   --border-w-strong:   1.5px;
   --outline-w:         2px;
   --scrollbar-w:       5px;
-  --icon-scale-hover:  1.1;
+  /* How much hovered buttons grow (1 = not at all). Currently off; every button that grows
+     reads this, so 1.1 brings the growth back everywhere. */
+  --icon-scale-hover:  1;
   --overlay-bg:        rgba(18, 18, 18, 0.28);
 
   /* Default theme */
@@ -185,7 +187,7 @@ body {
 
 /* Button hover is one style, so the app reads as one system: the text darkens, the
    background takes a darker neutral tile (--primary-bg), a border (if the control has one)
-   darkens to --text-3, and icon-only buttons grow a little (--icon-scale-hover). Accent
+   darkens to --text-3, and icon-only buttons may grow a little (--icon-scale-hover, currently 1, so off). Accent
    color is not a hover style: it marks a switched-on or selected control, and a control
    that already has a colored background (selected, switched on) gets no tile on hover, only
    the darker border. The exceptions are a task row's action icons, which take the row's

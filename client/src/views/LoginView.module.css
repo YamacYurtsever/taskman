@@ -169,7 +169,7 @@
 }
 
 .signInBtn:hover {
-  transform: scale(1.05);
+  transform: scale(var(--icon-scale-hover));
 }
 
 .signInBtn:active {
