@@ -9,7 +9,7 @@ import {
 } from '../components/icons';
 import { API, api } from '../lib/api';
 import type { DaysheetEntry, DaysheetResponse, PinnedSection, StateResponse } from '../lib/types';
-import { MSG, localDateStr, sortByName, todayStr } from '../lib/utils';
+import { MAX_LOG_TEXT_LENGTH, MSG, localDateStr, sortByName, todayStr } from '../lib/utils';
 import styles from './DaysheetView.module.css';
 
 type Action = (path: string, body: unknown) => Promise<boolean>;
@@ -182,17 +182,21 @@ const TimelineEntry = ({ entry, inGroup, act, refresh }: TimelineEntryProps) => 
   if (editing) {
     return (
       <div className={`${styles.timelineEntry} ${styles.timelineEditRow}`}>
-        <input
-          autoFocus
-          autoComplete="off"
-          className={styles.timelineEditInput}
-          value={text}
-          onChange={e => setText(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter') save();
-            if (e.key === 'Escape') refresh();
-          }}
-        />
+        {/* The same text box as a plain entry, so the leading dot stays while editing. */}
+        <span className={styles.timelineText}>
+          <input
+            autoFocus
+            autoComplete="off"
+            className={styles.timelineEditInput}
+            maxLength={MAX_LOG_TEXT_LENGTH}
+            value={text}
+            onChange={e => setText(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') save();
+              if (e.key === 'Escape') refresh();
+            }}
+          />
+        </span>
 
         <div className={styles.timelineActions}>
           <button className={`action-btn sav ${styles.timelineAction}`} title="Save" onClick={save}>
@@ -260,6 +264,7 @@ const LogForm = ({ date, lists, act }: LogFormProps) => {
         type="text"
         autoComplete="off"
         placeholder={MSG.entryText}
+        maxLength={MAX_LOG_TEXT_LENGTH}
         value={text}
         onChange={e => setText(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && submit()}

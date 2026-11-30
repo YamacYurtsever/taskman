@@ -153,12 +153,18 @@
   min-width: 0;
   padding: var(--border-w) 0;
   border: 0;
-  border-bottom: var(--border-w-strong) solid var(--accent);
+  border-bottom: var(--border-w-strong) solid var(--border);
   outline: 0;
   background: transparent;
   color: var(--text-1);
   font: inherit;
   font-size: var(--fs);
+}
+
+/* Only the bottom line marks the field; the global focus ring would box it in (it ties on
+   specificity with a plain `outline: 0`, so the rule sits on :focus-visible). */
+.timelineEditInput:focus-visible {
+  outline: none;
 }
 
 .logForm {

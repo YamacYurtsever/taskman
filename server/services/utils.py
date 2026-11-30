@@ -34,6 +34,7 @@ def reset_checkboxes(text: str) -> str:
 
 MAX_CONTAINER_NAME_LENGTH = 15  # list and group names; the client inputs enforce the same
 MAX_TASK_NAME_LENGTH = 50
+MAX_LOG_TEXT_LENGTH = 50  # daysheet log entries
 
 
 def require_name(value, field="name", max_len=None):

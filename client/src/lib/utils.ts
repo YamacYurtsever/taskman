@@ -5,6 +5,8 @@ import type { StateResponse, Task, TaskFilter } from './types';
 const MAX_NAME_LENGTH = 15;
 // Longest task name; the server enforces the same limit.
 const MAX_TASK_NAME_LENGTH = 50;
+// Longest daysheet log entry; the server enforces the same limit.
+const MAX_LOG_TEXT_LENGTH = 50;
 const MS_PER_DAY = 86_400_000;
 
 // Weekdays are numbered 0 (Monday) to 6 (Sunday), as on the server.
@@ -159,6 +161,7 @@ const formatDue = (due: string, today: string) => {
 export {
   MAX_NAME_LENGTH,
   MAX_TASK_NAME_LENGTH,
+  MAX_LOG_TEXT_LENGTH,
   WEEKDAY_NAMES,
   isRecurring,
   openDatePicker,

@@ -352,6 +352,8 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 
 ## Future
 
+- Data export or backup
 - Daysheet analytics - skip days with no daysheet entry
 - Native calendar (or at least a visual wrapper)
 - Screen mates - overlay at the bottom right corner - get fed and grow/transform as we complete tasks - need animations - avatar store in the future?
+- Mobile improvements, seperate app, offline use, apple liquid glass integration

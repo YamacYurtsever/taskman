@@ -8,6 +8,7 @@ from server.services.utils import (
     parse_date,
     remove_daysheet_entries,
     require_list,
+    MAX_LOG_TEXT_LENGTH,
     require_name,
     require_task_by_id,
     service,
@@ -27,7 +28,7 @@ def add_log(
     email: str | None = None,
     tz_name: str = "UTC",
 ):
-    text = require_name(text, "text")
+    text = require_name(text, "text", max_len=MAX_LOG_TEXT_LENGTH)
 
     data = db.load(email)
     lst = require_list(data, list_name)
@@ -48,7 +49,7 @@ def add_log(
 @service
 def edit_log(list_name: str, text: str, new_text: str, email: str | None = None, tz_name: str = "UTC"):
     text = require_name(text, "text")
-    new_text = require_name(new_text, "new text")
+    new_text = require_name(new_text, "new text", max_len=MAX_LOG_TEXT_LENGTH)
 
     data = db.load(email)
     lst = require_list(data, list_name)

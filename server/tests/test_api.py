@@ -1053,6 +1053,14 @@ class ApiTest(unittest.TestCase):
         self.assert_ok(res)
         self.assertEqual(saved["daysheet"][0]["text"], "New text")
 
+    def test_edit_daysheet_rejects_text_over_50_characters(self):
+        entry = daysheet_entry(id="entry-1", text="Old text")
+
+        with saved_db(make_db(TASK_1, daysheet=[entry])):
+            res = self.post("/api/daysheet/edit", {"id": "entry-1", "text": "z" * 51})
+
+        self.assert_error(res, "at most 50")
+
     def test_edit_daysheet_rejects_non_log_entry(self):
         entry = daysheet_entry(
             id="entry-1",

@@ -388,6 +388,13 @@
 }
 
 .taskEditDue {
+  /* In the stacked edit row (task cards) the date fills the width, like the name above it. */
+  align-self: stretch;
+}
+
+.focusedView .taskEditDue {
+  /* Side by side with the name (a list's page): just wide enough for the date. */
+  align-self: auto;
   width: var(--date-field-w);
   flex-shrink: 0;
 }

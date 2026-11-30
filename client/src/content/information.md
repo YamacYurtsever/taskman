@@ -62,7 +62,7 @@ A record of each day, grouped by list or group.
 
 - Completed tasks are logged automatically.
 - Continue logs that you worked on a task without finishing it.
-- Use the form at the bottom to log anything else.
+- Use the form at the bottom to log anything else. Entries can be up to 50 characters.
 - Use the arrows to change day, or click the date to pick one.
 
 # Calendar

@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from server.constants import DaysheetEntryType
-from server.services.daysheet import add_log, continue_task
+from server.services.daysheet import add_log, continue_task, edit_log
 from server.tests.utils import (
     NOW_DT,
     TASK_1,
@@ -50,6 +50,33 @@ class DaysheetLogTest(unittest.TestCase):
 
         assert_ok(result)
         self.assertEqual(saved["daysheet"][0]["datetime"], "2026-04-30T00:00:00Z")
+
+
+class DaysheetLogLimitTest(unittest.TestCase):
+
+    def test_add_log_rejects_text_over_50_characters(self):
+        with saved_db(make_db(TASK_1)):
+            result = add_log("List A", "x" * 51, TODAY)
+
+        assert_error(result, "at most 50")
+
+    def test_add_log_accepts_exactly_50_characters(self):
+        with (
+            saved_db(make_db(TASK_1)) as saved,
+            patch("server.services.daysheet.today_in_timezone", return_value=TODAY),
+            patch("server.services.daysheet.utc_now", return_value=NOW_DT),
+            patch("server.db.new_id", return_value="entry-1"),
+        ):
+            result = add_log("List A", "x" * 50, TODAY)
+
+        assert_ok(result)
+        self.assertEqual(saved["daysheet"][0]["text"], "x" * 50)
+
+    def test_edit_log_rejects_new_text_over_50_characters(self):
+        with saved_db(make_db(TASK_1)):
+            result = edit_log("List A", "old", "y" * 51)
+
+        assert_error(result, "at most 50")
 
 
 class ContinueTaskTest(unittest.TestCase):

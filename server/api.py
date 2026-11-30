@@ -38,6 +38,7 @@ from server.services.tasks import (
 )
 from server.services.utils import (
     MAX_CONTAINER_NAME_LENGTH,
+    MAX_LOG_TEXT_LENGTH,
     ServiceError,
     delete_list,
     find_group,
@@ -763,7 +764,7 @@ def create_app(test_config=None):
 
         try:
             entry_id = body.get("id", "")
-            new_text = require_name(body.get("text"), "text")
+            new_text = require_name(body.get("text"), "text", max_len=MAX_LOG_TEXT_LENGTH)
 
             data = db.load(email)
 
