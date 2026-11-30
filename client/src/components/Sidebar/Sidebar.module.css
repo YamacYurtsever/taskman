@@ -191,7 +191,7 @@
   flex: 1;
   min-width: 0;
   border: 0;
-  border-bottom: var(--border-w-strong) solid var(--accent);
+  border-bottom: var(--border-w-strong) solid var(--border);
   outline: 0;
   background: transparent;
   color: var(--text-1);
@@ -204,10 +204,18 @@
   cursor: pointer;
 }
 
-/* Editing the active row: the text takes the row's accent color (the underline stays). */
+/* Creating a list or group: no underline on the name field (the row's dashed outline is
+   enough). */
+.newListInput input {
+  border-bottom: 0;
+}
+
+/* The underline is grey; editing the active row, the text and the underline take the row's
+   accent color. */
 .navItem.active input,
 .navItem.active .moveSelect {
   color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .newListBtn,
@@ -232,7 +240,13 @@
 .newItemSplit {
   padding: 0;
   display: flex;
-  overflow: visible;
+  /* Clips the buttons' hover tint to the rounded corners. */
+  overflow: hidden;
+}
+
+.newItemSplitBtn:focus-visible {
+  /* Inside, since the clipped container would cut an outside focus ring. */
+  outline-offset: calc(var(--outline-w) * -1);
 }
 
 .newItemSplitBtn {

@@ -125,14 +125,9 @@
   transition: border-color var(--animation-d-md);
 }
 
+/* Task rows are an exception to the shared hover tile: only the border darkens. */
 .taskRow:hover {
   border-color: var(--text-3);
-  background-color: var(--primary-bg);
-}
-
-.taskRow.selected:hover {
-  /* Already tinted: hover adds no second tile, only the darker border. */
-  background-color: var(--primary);
 }
 
 .taskRow.selected {
@@ -238,7 +233,7 @@
 
 .taskCheck:hover {
   border-color: var(--due-color, var(--text-3));
-  background: var(--due-bg, var(--tile-deep));
+  background: var(--due-bg, var(--primary-bg));
 }
 
 .taskRow.done .taskCheck {
@@ -296,11 +291,10 @@
 
 /* --due-color / --due-bg are set per row from its due state, so every action icon hovers in
    the same color, and on the same light tint, as the due label. An active task with no due
-   date has neither, so it gets the neutral tile (deeper than the row's own hover tint);
-   completed rows stay on the accent. */
+   date has neither, so it gets the usual neutral tile; completed rows stay on the accent. */
 .taskRow :global(.action-btn):hover {
   color: var(--due-color, var(--text-1));
-  background: var(--due-bg, var(--tile-deep));
+  background: var(--due-bg, var(--primary-bg));
 }
 
 .taskRow.done :global(.action-btn):hover {

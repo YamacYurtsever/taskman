@@ -21,8 +21,17 @@
   border-color: var(--text-3);
 }
 
+/* The gear is an exception to the shared hover tile: only its border darkens. */
+.themeToggle.outlineHover:hover {
+  background: var(--primary);
+}
+
 .themeToggle.active {
   color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.themeToggle.outlineHover.active:hover {
   background: var(--accent-bg);
 }
 

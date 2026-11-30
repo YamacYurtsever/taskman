@@ -190,8 +190,9 @@ body {
    that already has a colored background (selected, switched on) gets no tile on hover, only
    the darker border. The exceptions are a task row's action icons, which take the row's
    due color on a light tint of it, and the filter pills (text only, since a tile would
-   hide their sliding indicator). Inside a tinted hover row (task rows, sidebar rows) a
-   button's tile is the deeper --tile-deep so it stays visible. */
+   hide their sliding indicator). The task rows, the next-event pill and the gear are also
+   exceptions: only their border darkens, with no background tint. Inside a tinted hover
+   row (sidebar rows) a button's tile is the deeper --tile-deep so it stays visible. */
 .action-btn {
   width: var(--btn-w);
   height: var(--btn-w);

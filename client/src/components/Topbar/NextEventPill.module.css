@@ -17,14 +17,9 @@
 }
 
 .pill:hover {
+  /* An exception to the shared hover tile: only the border darkens (and the text a little). */
   color: var(--text-1);
-  background-color: var(--primary-bg);
   border-color: var(--text-3);
-}
-
-.pill.selected:hover {
-  /* Already tinted: hover adds no second tile, only the darker border. */
-  background-color: var(--primary);
 }
 
 /* Light wash while the schedule is open, like a selected task row. */
