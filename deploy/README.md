@@ -161,12 +161,12 @@ The JSON schema is identical across environments — no migration needed.
 
 ```bash
 sudo systemctl stop taskman
-cd /home/ubuntu/taskman
+cd ~/taskman
 git pull
 .venv/bin/pip install -r requirements.txt
 cd client
 npm install
 npm run build
-cd ..
+cd ~
 sudo systemctl start taskman
 ```
