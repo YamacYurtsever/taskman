@@ -1,14 +1,14 @@
-/* Header: list name, title and due date in one centered line. The title is the only part
-   that gives way: when the line runs out of room it shrinks (with ellipsis) while the list
-   name and due date keep their text, up to 35% of the header each as a safety cap. The
-   padding balances the buttons on either side (the actions at the right, back/forward at
-   the left) so the line sits on the panel's centerline. */
+/* Header: the title sits on the panel's exact centerline, with the list name right-aligned
+   against it on the left and the due date left-aligned on the right (side columns of equal
+   width). The padding balances the buttons on either side (the actions at the right,
+   back/forward at the left), so the header's center is the panel's. TaskPanelHeader switches
+   to the stacked layout below when the three don't fit this way. */
 .header {
   flex: 1;
   min-width: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
   min-height: var(--header-first-line);
   column-gap: var(--sp-md);
   padding-left: max(0px, calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px)));
@@ -18,7 +18,9 @@
 /* Not everything fits on one line: the title takes the first line to itself and the list
    name and due date sit together, centered, on the line below. */
 .headerStacked {
+  display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   row-gap: var(--sp-2xs);
 }
 
@@ -28,6 +30,13 @@
   text-align: center;
   /* Keep the title on the buttons' centerline (the first line's height). */
   line-height: var(--header-first-line);
+}
+
+/* Below the title, each of the two keeps its text, up to 35% of the header as a safety cap. */
+.headerStacked .meta,
+.headerStacked .headerRight {
+  flex-shrink: 0;
+  max-width: 35%;
 }
 
 /* One more button (and the gap before it) in the actions container. */
@@ -40,9 +49,7 @@
    color comes from its due-state class (DueDate.module.css) and the group name's from
    .listName below. */
 .meta {
-  flex-shrink: 0;
   min-width: 0;
-  max-width: 35%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -51,19 +58,20 @@
 }
 
 .listName {
+  /* Right-aligned against the title (the left column is as wide as the right one). */
+  justify-self: end;
+  max-width: 100%;
   color: var(--text-2);
 }
 
 .headerRight {
-  flex-shrink: 0;
   min-width: 0;
-  max-width: 35%;
   display: flex;
   align-items: center;
 }
 
-/* Its wrapper already carries the cap. */
-.headerRight .meta {
+/* Its wrapper already carries the stacked cap. */
+.headerStacked .headerRight .meta {
   max-width: 100%;
 }
 

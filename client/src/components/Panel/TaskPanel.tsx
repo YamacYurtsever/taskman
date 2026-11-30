@@ -105,31 +105,30 @@ type TaskPanelHeaderProps = {
 const TaskPanelHeader = ({ task, list, today, hasActions }: TaskPanelHeaderProps) => {
   const dueInfo = task.due ? formatDue(task.due, today) : null;
   const headerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLSpanElement>(null);
   const titleTextRef = useRef<HTMLSpanElement>(null);
+  const dueRef = useRef<HTMLSpanElement>(null);
   const [stacked, setStacked] = useState(false);
 
-  // The list name, title and due date share one line while they all fit. Otherwise the
-  // title goes on top and the other two sit together underneath. Fit is judged from the
-  // texts' natural widths (not their current boxes), so the answer doesn't depend on the
-  // layout being shown and can't flip back and forth.
+  // The title sits on the panel's centerline with the list name to its left and the due date
+  // to its right, in side columns of equal width. They all fit on one line only if the title
+  // plus twice the wider side (and the two gaps) fits; otherwise the title goes on top and the
+  // other two sit together underneath. Fit is judged from the texts' natural widths (not
+  // their current boxes), so the answer doesn't depend on the layout being shown and can't
+  // flip back and forth.
   const dueLabel = dueInfo?.label;
   useLayoutEffect(() => {
     const header = headerRef.current;
-    const titleText = titleTextRef.current;
-    if (!header || !titleText) return undefined;
+    const title = titleTextRef.current;
+    if (!header || !title) return undefined;
 
     const check = () => {
       const style = getComputedStyle(header);
       const available =
         header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const widths = [
-        ...Array.from(header.children, child =>
-          child === titleText.parentElement ? titleText.offsetWidth : (child as HTMLElement).scrollWidth,
-        ),
-      ].filter(w => w > 0);
       const gap = parseFloat(style.columnGap) || 0;
-      const needed = widths.reduce((sum, w) => sum + w, 0) + gap * (widths.length - 1);
-      setStacked(needed > available);
+      const side = Math.max(listRef.current?.scrollWidth ?? 0, dueRef.current?.scrollWidth ?? 0);
+      setStacked(title.offsetWidth + 2 * (side + gap) > available);
     };
 
     check();
@@ -144,13 +143,13 @@ const TaskPanelHeader = ({ task, list, today, hasActions }: TaskPanelHeaderProps
       ref={headerRef}
       className={cx(styles.header, hasActions && styles.headerWithActions, stacked && styles.headerStacked)}
     >
-      <span className={cx(styles.meta, styles.listName)}>{list.name}</span>
+      <span ref={listRef} className={cx(styles.meta, styles.listName)}>{list.name}</span>
       <h2 className={styles.taskName}>
         <span ref={titleTextRef}>{task.name}</span>
       </h2>
       <div className={styles.headerRight}>
         {dueInfo && (
-          <span className={cx(styles.meta, dueInfo.cls && dueStyles[dueInfo.cls])}>
+          <span ref={dueRef} className={cx(styles.meta, dueInfo.cls && dueStyles[dueInfo.cls])}>
             {dueInfo.label}
           </span>
         )}
