@@ -193,11 +193,13 @@ const SpinnerIcon = (props: IconProps) => (
   </Icon>
 );
 
-// Lucide "brush" geometry (ISC license) on a 24-unit grid.
+// Lucide "paintbrush" geometry (ISC license) on a 24-unit grid: a handle, a ferrule and
+// bristles (without the stock icon's line across them). The stroke is 2.7 so it renders at
+// the same 1.8px as the icons drawn on the 16-unit grid (1.8 x 24/16).
 const PaintbrushIcon = (props: IconProps) => (
-  <Icon viewBox="0 0 24 24" strokeWidth={1.8} {...props}>
-    <path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08" />
-    <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z" />
+  <Icon viewBox="0 0 24 24" strokeWidth={2.7} {...props}>
+    <path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z" />
+    <path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15" />
   </Icon>
 );
 
@@ -207,6 +209,21 @@ const SettingsIcon = (props: IconProps) => (
   <Icon viewBox="0 0 24 24" strokeWidth={2.7} {...props}>
     <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
     <circle cx="12" cy="12" r="3" />
+  </Icon>
+);
+
+// Filled crescent: the dark-mode toggle shown while the theme is light.
+const MoonIcon = (props: IconProps) => (
+  <Icon fill="currentColor" strokeWidth={1.2} {...props}>
+    <path d="M13.5 9.6A5.7 5.7 0 0 1 6.4 2.5a5.7 5.7 0 1 0 7.1 7.1z" />
+  </Icon>
+);
+
+// The light-mode toggle shown while the theme is dark: a filled disc with rays.
+const SunIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="8" cy="8" r="2.6" fill="currentColor" />
+    <path d="M8 1.6v1.4M8 13v1.4M1.6 8H3M13 8h1.4M3.5 3.5l1 1M11.5 11.5l1 1M3.5 12.5l1-1M11.5 4.5l1-1" />
   </Icon>
 );
 
@@ -273,6 +290,8 @@ export {
   BrainIcon,
   PaintbrushIcon,
   SettingsIcon,
+  MoonIcon,
+  SunIcon,
   UndoIcon,
   SpinnerIcon,
 };
