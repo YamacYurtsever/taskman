@@ -17,7 +17,14 @@ Every task belongs to one list, such as a course or a project. Lists can be plac
 # Tasks
 The Tasks page shows every list as a card. Open a list to add tasks or see completed ones.
 
-- All shows everything. Week shows tasks due within 7 days. Day shows tasks due today. Overdue and flagged tasks always appear.
+| Filter | Shows |
+|---|---|
+| All | Every task |
+| Week | Tasks due within 7 days |
+| Day | Tasks due today |
+
+Overdue and flagged tasks always appear, whichever filter is on.
+
 - Tick a task to complete it. Untick it under "show done" to bring it back.
 - Hover over a task to continue, rename, reschedule, move, duplicate or delete it.
 - Task names can be up to 50 characters.
@@ -32,7 +39,15 @@ Press the stack icon beside "Add task" for more options.
 ## Descriptions
 Click a task to open its description, then click the text to edit. Changes save automatically.
 
-- Start a line with "- [ ]" for a checkbox, "-" for a bullet or "#" for a heading. Use "---" for a divider. Write a table with a header row like "| Name | Due |" followed by a divider row "|---|---|" and then one row per line. Links become clickable.
+| Start a line with | You get |
+|---|---|
+| - [ ] | A checkbox |
+| - | A bullet |
+| # | A heading |
+| --- | A divider |
+
+Links become clickable. For a table, write a header row between pipes, then a divider row made of dashes between pipes, then one row per line.
+
 - Checkboxes fill a progress bar on the task. They reset each time a recurring task repeats.
 
 ## AI breakdown
@@ -60,9 +75,11 @@ Let an AI assistant such as Claude work with your tasks and daysheet. Add this a
 
 https://taskman.website/mcp
 
-- R: read your lists, tasks and daysheet.
-- W: also add, edit and complete tasks, and log to the daysheet.
-- X: also delete tasks, lists, groups and daysheet entries.
+| Access | Lets the agent |
+|---|---|
+| R | Read your lists, tasks and daysheet |
+| W | Also add, edit and complete tasks, and log to the daysheet |
+| X | Also delete tasks, lists, groups and daysheet entries |
 
 To see connected agents or remove their access, press the plug icon above.
 
