@@ -55,7 +55,7 @@ const loadStoredPanelSize = (): PanelSize => {
 // so Back can return to the previous content; the last entry is what's showing.
 type PanelEntry =
   | { type: 'task'; taskId: string }
-  | { type: 'settings'; view: SettingsView | null }
+  | { type: 'settings'; view: SettingsView }
   | { type: 'day-calendar'; date: string };
 
 const entriesEqual = (a: PanelEntry, b: PanelEntry) => {
@@ -232,7 +232,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     ? (data!.lists.find(l => l.id === displayedTask.listId) ?? null)
     : null;
   const showingSettings = lastSidePanel?.type === 'settings';
-  const displayedSettingsView = lastSidePanel?.type === 'settings' ? lastSidePanel.view : null;
+  const displayedSettingsView = lastSidePanel?.type === 'settings' ? lastSidePanel.view : 'info';
   const displayedDayCalendarDate = lastSidePanel?.type === 'day-calendar' ? lastSidePanel.date : null;
   const showingDayCalendar = !!displayedDayCalendarDate;
 
@@ -251,14 +251,14 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
       setPanelStack(stack =>
         stack[stack.length - 1]?.type === 'settings'
           ? []
-          : pushEntry(stack, { type: 'settings', view: null }, entriesEqual),
+          : pushEntry(stack, { type: 'settings', view: 'info' }, entriesEqual),
       );
     },
     [],
   );
   // Each settings view switch is its own history step.
   const selectSettingsView = useCallback(
-    (view: SettingsView | null) => pushPanel({ type: 'settings', view }),
+    (view: SettingsView) => pushPanel({ type: 'settings', view }),
     [pushPanel],
   );
   const openDayCalendar = useCallback((date: string) => pushPanel({ type: 'day-calendar', date }), [pushPanel]);

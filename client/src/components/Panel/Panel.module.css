@@ -271,9 +271,8 @@
 }
 
 .navPill:hover {
-  color: var(--accent);
-  background: var(--accent-bg);
-  border-color: var(--accent);
+  color: var(--text-1);
+  border-color: var(--text-3);
 }
 
 @media (max-width: 1400px) {

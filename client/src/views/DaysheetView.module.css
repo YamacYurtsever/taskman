@@ -209,13 +209,18 @@
   flex-shrink: 0;
   border: 0;
   background: transparent;
+  border-radius: var(--r-sm);
   color: var(--text-3);
   cursor: pointer;
-  transition: color var(--animation-d-sm);
+  transition: color var(--animation-d-sm), background var(--animation-d-sm), box-shadow var(--animation-d-sm), transform var(--animation-d-sm);
 }
 
+/* Tile hover; the tile is a spread shadow so nothing shifts. */
 .logFormBtn:hover {
-  color: var(--accent);
+  color: var(--text-1);
+  background: var(--primary-bg);
+  box-shadow: 0 0 0 var(--sp-xs) var(--primary-bg);
+  transform: scale(var(--icon-scale-hover));
 }
 
 @media (max-width: 780px) {

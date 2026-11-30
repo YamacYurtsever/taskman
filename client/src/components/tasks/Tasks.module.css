@@ -100,12 +100,14 @@
   color: var(--text-3);
   font: inherit;
   font-size: var(--fs);
+  border-radius: var(--r-sm);
   cursor: pointer;
-  transition: color var(--animation-d-sm);
+  transition: color var(--animation-d-sm), background var(--animation-d-sm);
 }
 
 .cardOverflowToggle:hover {
-  color: var(--text-2);
+  color: var(--text-1);
+  background: var(--primary-bg);
 }
 
 /* ── Task rows ── */
@@ -464,6 +466,11 @@
   height: var(--panel-btn-w);
 }
 
+/* The pin takes the shared tile hover; a pinned list keeps its accent icon. */
+.focusedMetaRow > :global(.action-btn.pin).pinBtnActive:hover {
+  color: var(--accent);
+}
+
 .focusedMetaRow :global(.action-btn.pin) svg {
   width: var(--icon-w-btn);
   height: var(--icon-w-btn);
@@ -491,12 +498,16 @@
   color: var(--text-3);
   font: inherit;
   font-size: var(--fs);
+  border-radius: var(--r-sm);
   cursor: pointer;
-  transition: color var(--animation-d-sm);
+  transition: color var(--animation-d-sm), background var(--animation-d-sm), box-shadow var(--animation-d-sm);
 }
 
+/* The tile is a spread shadow, so it needs no padding and nothing shifts. */
 .doneToggle:hover {
-  color: var(--text-2);
+  color: var(--text-1);
+  background: var(--primary-bg);
+  box-shadow: 0 0 0 var(--sp-xs) var(--primary-bg);
 }
 
 .doneSection {
@@ -604,15 +615,48 @@
   height: var(--icon-w);
 }
 
-/* Hover moves their color part-way toward the accent. A toggled-on button is already at
-   the full accent and stays there. */
+/* Like the panel header buttons, hover darkens the icon and gives it a darker background
+   tile. The tile is drawn on the icon itself (padding offset by a negative margin, so
+   nothing moves), which keeps it off the stack toggle's divider. A toggled-on button keeps
+   its accent color. */
+.inlineAddBtn svg,
+.inlineAddToggle svg,
+.inlineAddGlyph {
+  box-sizing: content-box;
+  padding: var(--sp-xs);
+  margin: calc(var(--sp-xs) * -1);
+  border-radius: var(--r-sm);
+  transition: background var(--animation-d-sm), transform var(--animation-d-sm);
+}
+
+/* The × / ↻ cells hold text or an icon; the glyph box gives both the icon's size. */
+.inlineAddGlyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-w);
+  height: var(--icon-w);
+}
+
+.inlineAddSeriesToggle .inlineAddGlyph svg {
+  width: var(--icon-w);
+  height: var(--icon-w);
+}
+
 .inlineAddBtn:hover,
 .inlineAddToggle:hover,
 .inlineAddSeriesToggle:hover {
-  color: color-mix(in srgb, var(--accent) 60%, var(--text-3));
+  color: var(--text-1);
 }
 
-.inlineAddToggleActive:hover {
+.inlineAddBtn:hover svg,
+.inlineAddToggle:hover svg,
+.inlineAddSeriesToggle:hover .inlineAddGlyph {
+  background: var(--primary-bg);
+}
+
+.inlineAddToggleActive:hover,
+.inlineAddSeriesToggle.inlineAddToggleActive:hover {
   color: var(--accent);
 }
 
@@ -622,10 +666,6 @@
 .inlineAddSeriesToggle:hover,
 .inlineAddToggle:hover svg {
   transform: scale(var(--icon-scale-hover));
-}
-
-.inlineAddToggle svg {
-  transition: transform var(--animation-d-sm);
 }
 
 .inlineAddSeriesRow {
@@ -706,32 +746,38 @@
    uneditable — a muted value, left-aligned like the number it replaces, on a light fill. */
 /* The global :focus-visible accent ring ties with a plain class's `outline: none` and wins,
    so switch it off explicitly (the form shouldn't light up accent while typing). */
+/* The weekday toggles are styled like the settings capsule: one bordered bar of borderless
+   cells with hairlines between them, a tile on hover, and accent text on a light tint when
+   switched on. */
 .weekdays {
   flex: 1;
   min-width: 0;
   display: flex;
-  gap: var(--sp-xs);
+  overflow: hidden;
+  border: var(--border-w) solid var(--divider);
+  border-radius: var(--r-sm);
 }
 
-/* One toggle per weekday (WeekdayPicker); switched on, it stays accent blue (text and tint,
-   border unchanged). */
+/* One toggle per weekday (WeekdayPicker). Every cell is positioned so the next cell's left
+   hairline paints over the one before it; the bar's overflow clips the outer-edge line. */
 .weekday {
+  position: relative;
   flex: 1;
   min-width: 0;
   padding: var(--sp-xs) 0;
-  background: transparent;
-  border: var(--border-w) solid var(--border);
-  border-radius: var(--r-sm);
+  background: var(--primary);
+  border: 0;
+  border-radius: 0;
+  box-shadow: -1px 0 0 var(--divider);
   color: var(--text-2);
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
-  transition: color var(--animation-d-sm), background var(--animation-d-sm), border-color var(--animation-d-sm);
+  transition: color var(--animation-d-sm), background var(--animation-d-sm);
 }
 
 .weekdaysCompact {
   flex: none;
-  gap: var(--sp-2xs);
 }
 
 .weekdaysCompact .weekday {
@@ -740,7 +786,8 @@
 }
 
 .weekday:hover {
-  border-color: var(--text-3);
+  color: var(--text-1);
+  background: var(--primary-bg);
 }
 
 .weekdayOn,

@@ -103,7 +103,7 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
               aria-pressed={byWeekday}
               onClick={() => setByWeekday(v => !v)}
             >
-              {byWeekday ? <CalendarIcon /> : '↻'}
+              <span className={styles.inlineAddGlyph}>{byWeekday ? <CalendarIcon /> : '↻'}</span>
             </button>
             {byWeekday ? (
               <WeekdayPicker value={weekdays} onChange={setWeekdays} />
@@ -136,7 +136,7 @@ export const AddTaskForm = ({ listName, act }: AddTaskFormProps) => {
               aria-pressed={recurring}
               onClick={() => setRecurring(r => !r)}
             >
-              {recurring ? <RepeatIcon /> : '×'}
+              <span className={styles.inlineAddGlyph}>{recurring ? <RepeatIcon /> : '×'}</span>
             </button>
             {/* A recurring task has no count: the field stays (still a number input, so it keeps
                 its box styling) but is uneditable and shows an en dash placeholder. The typed
