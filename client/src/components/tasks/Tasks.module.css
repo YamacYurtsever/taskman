@@ -595,13 +595,14 @@
 .inlineAddRecurToggle svg {
   width: var(--icon-w);
   height: var(--icon-w);
-  transition: transform var(--animation-d-sm);
 }
 
-.inlineAddBtn:hover svg,
-.inlineAddToggle:hover svg,
-.inlineAddRecurToggle:hover svg {
-  transform: scale(var(--icon-scale-hover));
+/* Hover doesn't resize the icons; it just turns them accent. (Toggled-on buttons are
+   already accent via .inlineAddToggleActive.) */
+.inlineAddBtn:hover,
+.inlineAddToggle:hover,
+.inlineAddRecurToggle:hover {
+  color: var(--accent);
 }
 
 .inlineAddSeriesRow {
