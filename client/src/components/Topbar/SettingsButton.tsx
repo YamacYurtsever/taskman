@@ -1,6 +1,6 @@
 import { cx } from '../../lib/utils';
+import { SettingsIcon } from '../icons';
 import themeStyles from './ThemeToggle.module.css';
-import styles from './SettingsButton.module.css';
 
 type SettingsButtonProps = {
   open: boolean;
@@ -14,7 +14,9 @@ const SettingsButton = ({ open, onClick }: SettingsButtonProps) => (
     aria-pressed={open}
     onClick={onClick}
   >
-    <span className={styles.gearIcon} />
+    {/* Larger than the other icons; the stroke is lowered to keep the same rendered weight
+        (1.8px at 20px on the 24-unit grid). */}
+    <SettingsIcon className={themeStyles.iconLarge} strokeWidth={2.16} />
   </button>
 );
 

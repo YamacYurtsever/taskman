@@ -79,7 +79,7 @@ taskman/
   client/                 Vite + React + TypeScript frontend
     style.css             Global tokens, themes, reset, layout, shared utilities (.action-btn)
     index.html  vite.config.ts  tsconfig.json  eslint.config.js  package.json
-    public/               manifest.webmanifest, icons (PWA + settings.png), apple-touch-icon, sounds/
+    public/               manifest.webmanifest, PWA icons, apple-touch-icon, sounds/
     src/
       main.tsx            Entry: applies the stored theme, then renders <App>
       App.tsx             Root: routing, side-panel history stack, panel wiring
@@ -184,6 +184,7 @@ CSS gotchas learned the hard way:
 - Positioned elements paint above non-positioned siblings. Hairlines drawn as the *next* sibling's `box-shadow` (the settings capsule) need every sibling positioned, or the earlier one covers the line.
 - Form controls don't inherit the font; set `font: inherit` before any `em` math on an input.
 - An SVG inside a narrow flex button is a shrinkable flex item; add `flex-shrink: 0` if it must keep its size.
+- Icons drawn on a 24-unit grid render thinner than 16-unit-grid ones at the same size (a 1.8 stroke scales to 1.2px at 16px); use a stroke of about 2.7 (1.8 × 24/16) on a 24-grid icon to match, and scale it down if you enlarge the icon.
 - `overflow: hidden` (for an ellipsis) plus `line-height: 1` clips descenders like the "g"; use about `1.3` on truncating labels.
 
 ### Markdown renderer
@@ -210,7 +211,7 @@ One persistent `<Panel>` shell (`components/Panel/Panel.tsx`) is rendered by `Ap
 
 ### Settings
 
-The gear (topbar) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle and sign-out (with a confirm). It is compact and centered when it fits on a line, and below 226px a container query switches it to a three-column grid of equal cells (revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; clicking it again deselects. With no view selected the area below is intentionally empty.
+The gear (topbar; a 20px `SettingsIcon` SVG, larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle and sign-out (with a confirm). It is compact and centered when it fits on a line, and below 226px a container query switches it to a three-column grid of equal cells (revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; clicking it again deselects. With no view selected the area below is intentionally empty.
 
 Tradeoff: settings and tasks share the one side panel, so opening settings replaces an open task (and vice versa).
 

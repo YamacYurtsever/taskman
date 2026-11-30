@@ -24,6 +24,11 @@
   background: var(--accent-bg);
 }
 
+.themeToggle .iconLarge {
+  width: calc(var(--icon-w-btn) * 1.25);
+  height: calc(var(--icon-w-btn) * 1.25);
+}
+
 .themeToggle svg {
   width: var(--icon-w-btn);
   height: var(--icon-w-btn);
