@@ -82,6 +82,13 @@
   margin-top: calc((var(--header-first-line) - var(--panel-btn-w)) / 2);
 }
 
+/* Every panel has the AI breakdown button (disabled where there is no task) beside the ✕, so
+   the right-hand group is always two buttons wide. Centered headers (task, settings, schedule)
+   balance the two sides against this and --leading-w below. */
+.header {
+  --trailing-w: calc(2 * var(--panel-btn-w) + var(--sp) + var(--sp-md));
+}
+
 /* With the back/forward group at the left, headers that center their content (task,
    settings) shorten their balancing left padding by this much — the group now fills that
    space, so the centerline stays put whether or not it is shown. */

@@ -52,7 +52,7 @@ Links become clickable. For a table, write a header row between pipes, then a di
 - Checkboxes fill a progress bar on the task. They reset each time a recurring task repeats.
 
 ## AI breakdown
-Write rough notes or a request in the description, then press the brain icon to turn it into a checklist.
+Write rough notes or a request in the description, then press the brain icon to turn it into a checklist. The icon is dimmed when AI isn't set up.
 
 - Press the undo arrow to restore your text. It is available until you edit the result, and only in the same browser.
 - The task's name, list, group, due date and description are sent to Anthropic, only when you press the button.

@@ -17,20 +17,21 @@ import styles from './SettingsPanel.module.css';
 type SettingsView = 'info' | 'agents' | 'appearance';
 
 type SettingsPanelHeaderProps = {
-  view: SettingsView;
-  onSelectView: (view: SettingsView) => void;
+  // The view showing below the buttons; null is the blank panel settings opens on.
+  view: SettingsView | null;
+  onSelectView: (view: SettingsView | null) => void;
   onLogout: () => void;
 };
 
-// Views (info, agents, appearance) show their content below when pressed (pressing the one
-// already showing does nothing); the rest are actions that act in place. All share one bar:
-// one line when the buttons fit the space they have, otherwise even rows (see below).
+// Views (info, agents, appearance) toggle: pressing one shows its content below, pressing it
+// again goes back to the blank panel. The rest are actions that act in place. All share one
+// bar: one line when the buttons fit the space they have, otherwise even rows (see below).
 const SettingsPanelHeader = ({
   view,
   onSelectView,
   onLogout,
 }: SettingsPanelHeaderProps) => {
-  const select = onSelectView;
+  const toggle = (next: SettingsView) => onSelectView(view === next ? null : next);
   const headerRef = useRef<HTMLDivElement>(null);
   const capsuleRef = useRef<HTMLDivElement>(null);
   // How many columns to wrap into when the buttons don't fit on one line (null = one line).
@@ -71,9 +72,9 @@ const SettingsPanelHeader = ({
         className={cx(styles.capsule, columns !== null && styles.capsuleWrapped)}
         style={columns !== null ? ({ '--capsule-cols': columns } as CSSProperties) : undefined}
       >
-        <InfoButton active={view === 'info'} onClick={() => select('info')} />
-        <McpButton active={view === 'agents'} onClick={() => select('agents')} />
-        <AppearanceButton active={view === 'appearance'} onClick={() => select('appearance')} />
+        <InfoButton active={view === 'info'} onClick={() => toggle('info')} />
+        <McpButton active={view === 'agents'} onClick={() => toggle('agents')} />
+        <AppearanceButton active={view === 'appearance'} onClick={() => toggle('appearance')} />
         <SoundToggle />
         <ExportButton />
         <button
@@ -91,7 +92,7 @@ const SettingsPanelHeader = ({
 };
 
 type SettingsPanelBodyProps = {
-  view: SettingsView;
+  view: SettingsView | null;
   colors: DueColors;
   onAccentChange: (color: string | null) => void;
   onPastChange: (color: string | null) => void;
@@ -101,7 +102,8 @@ type SettingsPanelBodyProps = {
 const SettingsPanelBody = ({ view, ...appearance }: SettingsPanelBodyProps) => {
   if (view === 'info') return <InfoPanelBody />;
   if (view === 'agents') return <McpPanelBody />;
-  return <AppearancePanelBody {...appearance} />;
+  if (view === 'appearance') return <AppearancePanelBody {...appearance} />;
+  return null;
 };
 
 export type { SettingsView };

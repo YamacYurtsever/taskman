@@ -17,7 +17,7 @@ import type { PanelSize } from './components/Panel/Panel';
 import { SettingsPanelBody, SettingsPanelHeader } from './components/Panel/SettingsPanel';
 import type { SettingsView } from './components/Panel/SettingsPanel';
 import { SelectedTaskContext } from './lib/selectedTask';
-import { TaskPanelActions, TaskPanelBody, TaskPanelHeader } from './components/Panel/TaskPanel';
+import { TaskPanelActions, TaskPanelActionsIdle, TaskPanelBody, TaskPanelHeader } from './components/Panel/TaskPanel';
 import { Sidebar } from './components/Sidebar/Sidebar';
 import { Topbar } from './components/Topbar/Topbar';
 import { useAppData } from './hooks/useAppData';
@@ -55,7 +55,7 @@ const loadStoredPanelSize = (): PanelSize => {
 // so Back can return to the previous content; the last entry is what's showing.
 type PanelEntry =
   | { type: 'task'; taskId: string }
-  | { type: 'settings'; view: SettingsView }
+  | { type: 'settings'; view: SettingsView | null }
   | { type: 'day-calendar'; date: string };
 
 const entriesEqual = (a: PanelEntry, b: PanelEntry) => {
@@ -232,7 +232,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     ? (data!.lists.find(l => l.id === displayedTask.listId) ?? null)
     : null;
   const showingSettings = lastSidePanel?.type === 'settings';
-  const displayedSettingsView = lastSidePanel?.type === 'settings' ? lastSidePanel.view : 'info';
+  const displayedSettingsView = lastSidePanel?.type === 'settings' ? lastSidePanel.view : null;
   const displayedDayCalendarDate = lastSidePanel?.type === 'day-calendar' ? lastSidePanel.date : null;
   const showingDayCalendar = !!displayedDayCalendarDate;
 
@@ -251,14 +251,14 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
       setPanelStack(stack =>
         stack[stack.length - 1]?.type === 'settings'
           ? []
-          : pushEntry(stack, { type: 'settings', view: 'info' }, entriesEqual),
+          : pushEntry(stack, { type: 'settings', view: null }, entriesEqual),
       );
     },
     [],
   );
   // Each settings view switch is its own history step.
   const selectSettingsView = useCallback(
-    (view: SettingsView) => pushPanel({ type: 'settings', view }),
+    (view: SettingsView | null) => pushPanel({ type: 'settings', view }),
     [pushPanel],
   );
   const openDayCalendar = useCallback((date: string) => pushPanel({ type: 'day-calendar', date }), [pushPanel]);
@@ -428,14 +428,13 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                           task={displayedTask}
                           list={displayedTaskList}
                           today={data!.today}
-                          hasActions={aiEnabled}
                         />
                       ))
               }
               headerActions={
-                !showingSettings && !showingDayCalendar && displayedTask && aiEnabled
-                  ? <TaskPanelActions key={displayedTask.id} task={displayedTask} act={act} />
-                  : undefined
+                !showingSettings && !showingDayCalendar && displayedTask
+                  ? <TaskPanelActions key={displayedTask.id} task={displayedTask} aiEnabled={aiEnabled} act={act} />
+                  : <TaskPanelActionsIdle />
               }
             >
               {showingSettings

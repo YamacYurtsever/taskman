@@ -8,8 +8,8 @@
   align-self: center;
   /* Pad whichever side is narrower (the ✕ at the right vs the back/forward group at the
      left) so the capsule sits on the panel's centerline. */
-  padding-left: max(0px, calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px)));
-  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--panel-btn-w) - var(--sp-md)));
+  padding-left: max(0px, calc(var(--trailing-w) - var(--leading-w, 0px)));
+  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--trailing-w)));
 }
 
 /* One bordered capsule; buttons are separated by hairlines. On one line it is a compact

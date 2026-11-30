@@ -7,8 +7,8 @@
   min-height: var(--header-first-line);
   /* Balance the buttons on either side (the ✕ at the right, back/forward at the left) so
      the text sits on the panel's centerline, like the task header's title. */
-  padding-left: max(0px, calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px)));
-  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--panel-btn-w) - var(--sp-md)));
+  padding-left: max(0px, calc(var(--trailing-w) - var(--leading-w, 0px)));
+  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--trailing-w)));
   font-size: var(--fs-lg);
   font-weight: 700;
 }

@@ -16,13 +16,16 @@ const FEEDBACK_MS = 700;
 type Feedback = 'nothing' | 'error' | null;
 
 type TaskPanelActionsProps = {
+  // Whether the server has an AI key. Without one the button stays, disabled, so the header
+  // looks the same on every task.
+  aiEnabled: boolean;
   task: Task;
   act: Action;
 };
 
 // The AI breakdown / revert button. Rendered in the Panel's actions container (next to
 // the close button) rather than inside the header, so the two share one aligned row.
-const TaskPanelActions = ({ task, act }: TaskPanelActionsProps) => {
+const TaskPanelActions = ({ task, aiEnabled, act }: TaskPanelActionsProps) => {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [, refreshUndo] = useReducer((n: number) => n + 1, 0);
@@ -82,8 +85,14 @@ const TaskPanelActions = ({ task, act }: TaskPanelActionsProps) => {
   ) : (
     <button
       className={cx(styles.aiBtn, feedback === 'nothing' && styles.aiShake, feedback === 'error' && styles.aiError)}
-      title={feedback === 'nothing' ? 'Nothing to organize' : 'Break down into subtasks (AI)'}
-      disabled={busy || hasPendingEdit || !task.description.trim()}
+      title={
+        !aiEnabled
+          ? 'AI breakdown is not set up on this server'
+          : feedback === 'nothing'
+            ? 'Nothing to organize'
+            : 'Break down into subtasks (AI)'
+      }
+      disabled={!aiEnabled || busy || hasPendingEdit || !task.description.trim()}
       onClick={breakdown}
     >
       {busy ? <SpinnerIcon size={14} className={styles.spin} /> : <BrainIcon size={14} />}
@@ -93,16 +102,21 @@ const TaskPanelActions = ({ task, act }: TaskPanelActionsProps) => {
   return aiButton;
 };
 
+// The same button on panels with no task (settings, schedule): dimmed and inert, so every
+// panel's header has the same buttons in the same places.
+const TaskPanelActionsIdle = () => (
+  <button className={styles.aiBtn} title="Open a task to break it down (AI)" disabled>
+    <BrainIcon size={14} />
+  </button>
+);
+
 type TaskPanelHeaderProps = {
   task: Task;
   list: TaskList;
   today: string;
-  // Whether the actions container beside the close button is present, so the title's
-  // centering can account for its width.
-  hasActions: boolean;
 };
 
-const TaskPanelHeader = ({ task, list, today, hasActions }: TaskPanelHeaderProps) => {
+const TaskPanelHeader = ({ task, list, today }: TaskPanelHeaderProps) => {
   const dueInfo = task.due ? formatDue(task.due, today) : null;
   const headerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLSpanElement>(null);
@@ -141,7 +155,7 @@ const TaskPanelHeader = ({ task, list, today, hasActions }: TaskPanelHeaderProps
   return (
     <div
       ref={headerRef}
-      className={cx(styles.header, hasActions && styles.headerWithActions, stacked && styles.headerStacked)}
+      className={cx(styles.header, stacked && styles.headerStacked)}
     >
       <span ref={listRef} className={cx(styles.meta, styles.listName)}>{list.name}</span>
       <h2 className={styles.taskName}>
@@ -264,4 +278,4 @@ const TaskPanelBody = ({ task, act }: TaskPanelBodyProps) => {
   );
 };
 
-export { TaskPanelActions, TaskPanelHeader, TaskPanelBody };
+export { TaskPanelActions, TaskPanelActionsIdle, TaskPanelHeader, TaskPanelBody };

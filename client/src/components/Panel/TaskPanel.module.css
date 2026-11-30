@@ -11,8 +11,8 @@
   align-items: center;
   min-height: var(--header-first-line);
   column-gap: var(--sp-md);
-  padding-left: max(0px, calc(var(--panel-btn-w) + var(--sp-md) - var(--leading-w, 0px)));
-  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--panel-btn-w) - var(--sp-md)));
+  padding-left: max(0px, calc(var(--trailing-w) - var(--leading-w, 0px)));
+  padding-right: max(0px, calc(var(--leading-w, 0px) - var(--trailing-w)));
 }
 
 /* Not everything fits on one line: the title takes the first line to itself and the list
@@ -37,12 +37,6 @@
 .headerStacked .headerRight {
   flex-shrink: 0;
   max-width: 35%;
-}
-
-/* One more button (and the gap before it) in the actions container. */
-.headerWithActions {
-  padding-left: max(0px, calc(2 * var(--panel-btn-w) + var(--sp) + var(--sp-md) - var(--leading-w, 0px)));
-  padding-right: max(0px, calc(var(--leading-w, 0px) - 2 * var(--panel-btn-w) - var(--sp) - var(--sp-md)));
 }
 
 /* The group name and the due date share this style, so they look alike; the due date's
