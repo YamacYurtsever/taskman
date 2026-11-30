@@ -628,6 +628,14 @@
   padding-right: var(--sp);
 }
 
+/* The last group (times) has no divider after it and no padding for one, so its input runs
+   right up to the date field's divider on the row above, which sits just before the + and ∞
+   buttons. */
+.inlineAddSeriesGroup:nth-last-child(2) {
+  border-right: none;
+  padding-right: 0;
+}
+
 .inlineAddSeriesLabel {
   color: var(--text-2);
   font-size: var(--fs-lg);
