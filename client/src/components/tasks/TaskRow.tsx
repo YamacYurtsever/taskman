@@ -217,7 +217,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
           {(task.description || isRecurring(task)) && (
             <div className={styles.taskIcons}>
               {isRecurring(task) && (
-                <span title={task.recurWeekdays ? `Every ${weekdaySummary(task.recurWeekdays)}` : `Every ${task.recurIntervalDays} days`}>
+                <span className={styles.repeatWrap} title={task.recurWeekdays ? `Every ${weekdaySummary(task.recurWeekdays)}` : `Every ${task.recurIntervalDays} days`}>
                   <RepeatIcon className={styles.repeatIcon} />
                 </span>
               )}

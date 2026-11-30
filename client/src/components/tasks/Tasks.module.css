@@ -191,10 +191,16 @@
 
 .taskIcons {
   display: flex;
-  align-items: top;
+  align-items: flex-start;
   padding-top: var(--sp-2xs);
   gap: var(--sp-2xs);
   flex-shrink: 0;
+}
+
+/* The repeat icon sits in a span that carries its tooltip; as a flex box it adds no line-box
+   space around the svg, so the icon lines up with the note icon beside it. */
+.repeatWrap {
+  display: flex;
 }
 
 .noteIcon,

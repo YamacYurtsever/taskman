@@ -1,4 +1,4 @@
-[Unit]
+cd /home/ubuntu/taskman[Unit]
 Description=Taskman
 After=network.target
 
