@@ -211,7 +211,7 @@ One persistent `<Panel>` shell (`components/Panel/Panel.tsx`) is rendered by `Ap
 
 ### Settings
 
-The gear (topbar; a 20px `SettingsIcon` SVG, larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle and sign-out (with a confirm). It is compact and centered when it fits on a line, and below 226px a container query switches it to a three-column grid of equal cells (revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; clicking it again deselects. With no view selected the area below is intentionally empty.
+The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle and sign-out (with a confirm). It is compact and centered when it fits on a line, and below 226px a container query switches it to a three-column grid of equal cells (revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; clicking it again deselects. With no view selected the area below is intentionally empty.
 
 Tradeoff: settings and tasks share the one side panel, so opening settings replaces an open task (and vice versa).
 

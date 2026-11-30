@@ -15,8 +15,8 @@ const SettingsButton = ({ open, onClick }: SettingsButtonProps) => (
     onClick={onClick}
   >
     {/* Larger than the other icons; the stroke is lowered to keep the same rendered weight
-        (1.8px at 20px on the 24-unit grid). */}
-    <SettingsIcon className={themeStyles.iconLarge} strokeWidth={2.16} />
+        (1.8px at 18px on the 24-unit grid). */}
+    <SettingsIcon className={themeStyles.iconLarge} strokeWidth={2.4} />
   </button>
 );
 

@@ -25,8 +25,8 @@
 }
 
 .themeToggle .iconLarge {
-  width: calc(var(--icon-w-btn) * 1.25);
-  height: calc(var(--icon-w-btn) * 1.25);
+  width: calc(var(--icon-w-btn) * 1.125);
+  height: calc(var(--icon-w-btn) * 1.125);
 }
 
 .themeToggle svg {
