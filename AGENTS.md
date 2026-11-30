@@ -213,7 +213,7 @@ One persistent `<Panel>` shell (`components/Panel/Panel.tsx`) is rendered by `Ap
 
 **Content** (a `PanelEntry`): a task (`TaskPanel`), settings (`SettingsPanel`), or the day schedule (`DayCalendarPanel`: the calendar embed in `mode=AGENDA` with `dates=<date>/<date+1>`, because Google's embed has no single-day grid and a zero-length range renders blank).
 
-**History and Back:** `App.tsx` keeps `panelStack: PanelEntry[]`; the top is what's showing. `lib/panelHistory.ts` has the pure helpers: `pushEntry` (re-opening the top entry is a no-op; capped at 20), `goBack` (pops, skipping entries whose task no longer exists), `canGoBack`. Each settings view switch is its own step (deselecting a view too). The gear closes settings when already showing; the ✕, Escape, a route change, or the shown task vanishing clears the whole stack. Escape always closes the whole panel; Back is an explicit button, shown (via the shell's `onBack` prop) only when there is a valid entry to return to.
+**History and Back:** `App.tsx` keeps `panelStack: PanelEntry[]`; the top is what's showing. `lib/panelHistory.ts` has the pure helpers: `pushEntry` (re-opening the top entry is a no-op; capped at 20), `goBack` (pops, skipping entries whose task no longer exists), `canGoBack`. Each settings view switch is its own step (deselecting a view too). The gear closes settings when already showing; the ✕, Escape, a route change (narrow layout only; on desktop the panel stays open across pages, a full-width one dropping back to the default width), or the shown task vanishing clears the whole stack. Escape always closes the whole panel; Back is an explicit button, shown (via the shell's `onBack` prop) only when there is a valid entry to return to.
 
 **Header layout:** the shell has a top-anchored actions container (`headerActions` + the ✕) and, when `onBack` is set, a leading back button. Buttons are `--panel-btn-w` boxes (arrow/brain icons 16px, a `--fs` ✕), centered on the header's first line (`--header-first-line`, overridable via the `headerFirstLine` prop). Centered headers balance the right-hand buttons with left padding; the shell sets `--leading-w` when the back button is present so the centerline is identical with or without it.
 
@@ -349,7 +349,6 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 
 ## Future
 
-- Keep panel open when switching pages?
 - Day of the week based recurring tasks
 - Daysheet analytics - skip days with no daysheet entry
 - Native calendar (or at least a visual wrapper)

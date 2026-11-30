@@ -37,6 +37,9 @@ import { LoginView } from './views/LoginView';
 type Action = (path: string, body: unknown) => Promise<boolean>;
 
 const PANEL_SIZE_KEY = 'panelSize';
+// Least width the page keeps beside the open panel. Tasks fit in one card column; the
+// calendar and daysheet need more to stay usable.
+const WIDE_PAGE_MIN_CONTENT_W = 480;
 // Matches --animation-d-lg, the duration of Panel's slide-out CSS animation.
 const PANEL_EXIT_MS = 320;
 
@@ -304,10 +307,22 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     }
   }, [isMobile]);
 
+  // Where the panel covers the page (narrow layout) it closes on every route change; on
+  // desktop it stays open across pages, except that a full-width panel (which hides the
+  // page) drops back to its default width so the new page shows. Refs, so resizing the
+  // window or the panel doesn't count as a route change.
+  const isNarrowRef = useRef(isNarrow);
+  const panelSizeRef = useRef(panelSize);
+  useEffect(() => {
+    isNarrowRef.current = isNarrow;
+    panelSizeRef.current = panelSize;
+  }, [isNarrow, panelSize]);
+
   useEffect(() => {
     setSidebarOpen(false);
-    closeDetailImmediate();
-  }, [location, closeDetailImmediate]);
+    if (isNarrowRef.current) closeDetailImmediate();
+    else if (panelSizeRef.current === 'full') handlePanelResize(null);
+  }, [location, closeDetailImmediate, handlePanelResize]);
 
   return (
     <SelectedTaskContext.Provider value={currentTask?.id ?? null}>
@@ -395,6 +410,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
               onBack={backAvailable ? goBackInPanel : undefined}
               onForward={forwardAvailable ? goForwardInPanel : undefined}
               showHistory
+              minContentWidth={pathname === '/calendar' || pathname === '/daysheet' ? WIDE_PAGE_MIN_CONTENT_W : undefined}
               header={
                 showingSettings
                   ? (

@@ -19,6 +19,9 @@ type PanelProps = {
   onBack?: () => void;
   // Likewise for forward.
   onForward?: () => void;
+  // The least width the page beside the panel keeps (px); it varies by page. The panel
+  // snaps to full width rather than leaving less, and is never wider than leaves it.
+  minContentWidth?: number;
   // Always show the back/forward buttons, dimmed while their handler is missing.
   showHistory?: boolean;
   children: ReactNode;
@@ -27,7 +30,8 @@ type PanelProps = {
 const MIN_PANEL_W = 420;
 const FULL_SNAP_RATIO = 0.85;
 // Guarantees at least one card column (--card-max-w) plus its padding stays visible
-// before the panel is allowed to snap to full-width, regardless of the ratio above.
+// before the panel is allowed to snap to full-width, regardless of the ratio above. The
+// calendar and daysheet pages need more room than that (see App.tsx).
 const MIN_CONTENT_W = 320;
 
 const Panel = ({
@@ -41,6 +45,7 @@ const Panel = ({
   onBack,
   onForward,
   showHistory = false,
+  minContentWidth = MIN_CONTENT_W,
   children,
 }: PanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -70,7 +75,7 @@ const Panel = ({
     const startWidth = rect.width;
     const fullThreshold = Math.min(
       containerRect.width * FULL_SNAP_RATIO,
-      containerRect.width - MIN_CONTENT_W,
+      containerRect.width - minContentWidth,
     );
 
     dragAbortRef.current?.abort();
@@ -94,7 +99,7 @@ const Panel = ({
     : panelSize === 'full'
       ? { width: '100%', borderLeft: 'none' }
       : typeof panelSize === 'number'
-        ? { width: `${panelSize}px` }
+        ? { width: `${panelSize}px`, maxWidth: `calc(100% - ${minContentWidth}px)` }
         : undefined;
 
   return (
