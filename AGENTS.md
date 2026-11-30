@@ -96,7 +96,7 @@ taskman/
       hooks/              useAppData, useIsMobile (<=780px), useIsNarrow (<=1024px)
       lib/                api.ts, types.ts, utils.ts, sound.ts, theme.ts, markdown.tsx,
                           panelHistory.ts, breakdownUndo.ts, descriptionDraft.ts
-      content/            information.md (Information panel text; currently a "(COMING SOON)" placeholder)
+      content/            information.md (Information panel text: the user guide)
   deploy/                 README.md (deploy guide), taskman.service (systemd), taskman.nginx
   wsgi.py                 gunicorn entry point
   requirements.txt  README.md  .env (git-ignored)
@@ -130,7 +130,7 @@ Google OAuth is the only login (no local password). The same flow retrieves the 
 
 - **Completion:** `done_task` sets `doneAt`, logs a `done` daysheet entry, removes the same-day `continue` entry, and clears `flagged`.
 - **Flag:** `flagged` is a plain boolean ("planned for today") that persists across days; flagged tasks sort first within their list. Toggled by right-clicking the row (no button; the context menu is suppressed).
-- **Pinned lists:** `pinned` lists always appear in the daysheet for today even without entries; `GET /api/daysheet` returns them as `pinnedSections`.
+- **Pinned lists:** `pinned` lists appear in every day's daysheet even without entries; `GET /api/daysheet` returns them as `pinnedSections`.
 - **Batch add (`add_task_series`):** the trailing number of the typed name is detected and incremented with its zero-padding preserved (`LEC 01` → `LEC 02`…); with no trailing number it appends ` 2`, ` 3`…. `due_i = start_due + i × interval_days`, max 100 tasks, written in one load/save. Skipping an occurrence is deliberately not a feature — delete the task afterward.
 - **Recurring (`recurIntervalDays`):** completing or skipping deletes the occurrence and spawns the next via `_replace_with_next_occurrence` (new id, due date rolled forward from the occurrence's *own* due date, falling back to today; no catch-up). Completing logs to the daysheet; skipping doesn't. A completed occurrence never enters the done list, so re-completing it fails with "not found". The description's checklist is reset for the next occurrence (`reset_checkboxes` unticks `- [x]`/`- [X]`). Recurrence is created from a mode of the batch-add row.
 
@@ -216,7 +216,7 @@ The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px caps
 
 Tradeoff: settings and tasks share the one side panel, so opening settings replaces an open task (and vice versa).
 
-- **Information:** reference text from `content/information.md` (currently a placeholder), read-only.
+- **Information:** the user guide from `content/information.md`, read-only. Keep it current when features change, and concise. The renderer has no bold or inline code, and a blank line directly under a heading renders as an extra gap, so start the text on the next line. Each `#` heading becomes a nav pill, so keep those short.
 - **Connected Agents (`McpPanel`):** one row per connected MCP client — a ✕ revoke button (confirm), the name, and an `R | W | X` capsule on a light `--primary` background showing the granted scopes cumulatively (accent when granted, `--text-2` otherwise; full label in the tooltip).
 - **Appearance (`AppearancePanel`):** a row with the `ThemeToggle` labelled for what it switches to ("Dark Mode", or "Light Mode" while dark is active), then "Future Tasks" (the accent), "Today's Tasks", and "Past Tasks", each name in its color beside a `ColorSwatch`. Click opens the native color picker (seeded from the color in effect, via `cssColorToHex`, since defaults are `oklch()`); right-click resets to the default.
 - **List rows:** Connected Agents and Appearance share `listContent` / `listRow` in `Panel.module.css`: rows have no padding of their own, the container gap provides the spacing, and each divider is a hairline drawn by `::before` in the middle of the gap.
@@ -326,7 +326,7 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 11. **Recurring tasks** ✅ — complete/skip rolls to the next occurrence.
 12. **Description checklists** ✅ — `- [ ]` lines, progress bar, per-occurrence reset.
 13. **Accent color picker** ✅ — per-user accent stored on the server.
-14. **Information panel** ✅ — reference panel with section nav (content still a placeholder).
+14. **Information panel** ✅ — user guide with section nav.
 15. **Next-event pill** ✅ — topbar pill with countdown, overlap indicator, click-to-open day schedule.
 16. **MCP server** ✅ — OAuth 2.1 connector with read/write/delete scopes and connection management. *Manual connector test open.*
 17. **AI breakdown** ✅ — description → checklist with local undo.
