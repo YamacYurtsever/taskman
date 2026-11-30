@@ -77,6 +77,7 @@ taskman/
       auth.py             Google OAuth, calendar list/embed URL, next-event fetch
       breakdown.py        AI breakdown (Anthropic API)
       daysheet.py         Log and continue entries
+      export.py           Data export payload (JSON)
       mcp_oauth.py        MCP OAuth store: clients, codes, hashed tokens
       mcp_tools.py        MCP tool registry, scope enforcement, JSON-RPC dispatch
       tasks.py            Task CRUD, series, recurrence, flag, description
@@ -85,7 +86,7 @@ taskman/
     config.py             Shared + per-user config loader
     constants.py          Paths, EMPTY_DB, date formats, DaysheetEntryType
     tests/                Pytest suite (test_api, test_auth, test_breakdown, test_daysheet,
-                          test_mcp, test_storage, test_tasks, test_utils; utils.py = shared fixtures)
+                          test_export, test_mcp, test_storage, test_tasks, test_utils; utils.py = shared fixtures)
     pytest.ini            Pytest config
   client/                 Vite + React + TypeScript frontend
     style.css             Global tokens, themes, reset, layout, shared utilities (.action-btn)
@@ -225,7 +226,7 @@ One persistent `<Panel>` shell (`components/Panel/Panel.tsx`) is rendered by `Ap
 
 ### Settings
 
-The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle and sign-out (with a confirm). It is compact and centered when it fits on a line, and below 226px a container query switches it to a three-column grid of equal cells (revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; pressing the view already showing does nothing, and opening settings from the gear starts on Information, so a view is always selected.
+The gear (topbar; an 18px `SettingsIcon` SVG, a little larger than the 16px capsule icons) toggles the settings panel. Its header is one bordered capsule of icon buttons separated by hairlines: **views** — Information, Connected Agents, Appearance — and **actions** — sound toggle, export, and sign-out (with a confirm). Export (`ExportButton`) just points the browser at `GET /api/export`, which answers with a JSON attachment, so there is no client logic. It is compact and centered when it fits on a line, and below 226px a container query wraps it into rows of up to three whose buttons grow to fill (six buttons make two even rows; revisit both numbers if the button count changes). Clicking a view shows its body below and highlights the button; pressing the view already showing does nothing, and opening settings from the gear starts on Information, so a view is always selected.
 
 Tradeoff: settings and tasks share the one side panel, so opening settings replaces an open task (and vice versa).
 
@@ -265,7 +266,7 @@ All routes require a session except where noted. Mutations are `POST` with a JSO
 |---|---|
 | Auth (public) | `GET /api/auth/status`, `GET /api/oauth/start`, `GET /api/oauth/callback`; `POST /api/logout` |
 | Config | `GET /api/config` (calendar URL, timezone, calendars, `accentColor`, `pastColor`, `todayColor`, `calendarAuthValid`, `aiEnabled`); `POST /api/config/timezone`, `/api/config/accent-color`, `/api/config/due-color` (`{which: "past"\|"today", color}`) |
-| State | `GET /api/state` (groups, lists, tasks normalized for legacy records, `today`); `GET /api/daysheet?date=` (entries + `pinnedSections`); `GET /api/next-event` |
+| State | `GET /api/state` (groups, lists, tasks normalized for legacy records, `today`); `GET /api/daysheet?date=` (entries + `pinnedSections`); `GET /api/next-event`; `GET /api/export` (everything the user owns as a downloadable JSON file: `{app, version, exportedAt, groups, lists, tasks, daysheet}`, tasks normalized; never credentials, tokens or settings) |
 | Tasks | `/api/add`, `/api/add-series`, `/api/edit`, `/api/delete`, `/api/duplicate`, `/api/move-task`, `/api/done`, `/api/undo`, `/api/skip-task`, `/api/flag-task`, `/api/task-description`, `/api/task-breakdown` |
 | Lists / groups | `/api/add-list`, `/api/rename-list`, `/api/delete-list`, `/api/move-list`, `/api/pin-list`; `/api/add-group`, `/api/rename-group`, `/api/delete-group` |
 | Daysheet | `/api/log`, `/api/continue`, `/api/daysheet/edit`, `/api/daysheet/delete` |
@@ -347,6 +348,7 @@ Detailed behavior is documented in the sections above; this is the history. ✅ 
 19. **Panel back button** ✅ — panel history stack and a Back button. *Manual check open.*
 20. **Configurable due colors & Appearance view** ✅ — past/today/future colors, dark mode moved into Appearance. *Manual check open.*
 21. **Weekday recurring tasks** ✅ — repeat weekly on chosen days; weekday picker in the add and edit rows, weekday batches, MCP support. *Manual check open: in the batch row press ↻ for the calendar icon and the day buttons; with ∞ add a task on e.g. Mon/Wed/Fri and complete or skip it to confirm it rolls to the next chosen day; with a count add a series and check the dates; edit a weekday task's days from its edit row; the row's repeat icon tooltip lists the days.*
+22. **Data export** ✅ — a Settings button that downloads all lists, tasks and the daysheet as JSON (`GET /api/export`); no import yet (the `version` field leaves room for it). *Manual check open: press the download icon in Settings and confirm a `taskman-<date>.json` file saves with your data and no sign-in details.*
 
 ---
 

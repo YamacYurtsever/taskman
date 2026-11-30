@@ -87,5 +87,6 @@ To see connected agents or remove their access, press the plug icon above.
 # Settings
 - Appearance: switch between light and dark mode, and choose the colors for future, today's and past tasks. Right-click a color to reset it. The future color is also the app's accent color.
 - Sound: turn completion sounds on or off.
+- Export: press the download icon to save all your lists, tasks and daysheet as a JSON file. It doesn't include your Google sign-in or connected agents.
 - Panel: drag its left edge to resize it. Use the arrows to go back and forward, and ✕ or Esc to close it. On desktop it stays open as you switch pages, returning to its normal width if it was full-width.
 - Phone: add Taskman to your home screen to use it like an app.

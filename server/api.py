@@ -1,4 +1,5 @@
 import functools
+import json
 import os
 import secrets
 from datetime import datetime
@@ -8,7 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from cachelib.file import FileSystemCache
-from flask import Flask, jsonify, redirect, request, send_from_directory, session
+from flask import Flask, Response, jsonify, redirect, request, send_from_directory, session
 from flask_session import Session
 
 from server import config, db, mcp_routes
@@ -23,6 +24,7 @@ from server.services.breakdown import (
     is_enabled as ai_enabled,
 )
 from server.services.daysheet import add_log, continue_task
+from server.services.export import build_export
 from server.services.tasks import (
     add_task,
     add_task_series,
@@ -45,10 +47,12 @@ from server.services.utils import (
     find_list,
     local_date_from_storage,
     local_time_from_storage,
+    normalize_task,
     require_hex_color,
     require_name,
     require_timezone,
     today_in_timezone,
+    utc_now,
 )
 
 
@@ -286,23 +290,25 @@ def create_app(test_config=None):
         email = session["email"]
         _, tz_name = user_config_and_timezone(email)
         data = db.load(email)
-        tasks = [
-            {
-                **t,
-                "description": t.get("description", ""),
-                "doneAt": t.get("doneAt"),
-                "flagged": t.get("flagged", False),
-                "recurIntervalDays": t.get("recurIntervalDays"),
-                "recurWeekdays": t.get("recurWeekdays"),
-            }
-            for t in data["tasks"]
-        ]
         return jsonify({
             "groups": data["groups"],
             "lists": data["lists"],
-            "tasks": tasks,
+            "tasks": [normalize_task(t) for t in data["tasks"]],
             "today": today_in_timezone(tz_name),
         })
+
+    @app.get("/api/export")
+    @require_auth
+    def export_data():
+        email = session["email"]
+        _, tz_name = user_config_and_timezone(email)
+        payload = build_export(db.load(email), utc_now())
+        filename = f"taskman-{today_in_timezone(tz_name)}.json"
+        return Response(
+            json.dumps(payload, indent=2, ensure_ascii=False),
+            mimetype="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
 
     # ─────────────────────────── Daysheet Reads ───────────────────────────
 

@@ -76,6 +76,18 @@ def next_weekday_date(date_str: str, weekdays: list[int], include_start: bool = 
     raise ServiceError("no matching weekday")  # unreachable for a non-empty list
 
 
+def normalize_task(task: dict) -> dict:
+    """A task record with every optional field present (older records may lack some)."""
+    return {
+        **task,
+        "description": task.get("description", ""),
+        "doneAt": task.get("doneAt"),
+        "flagged": task.get("flagged", False),
+        "recurIntervalDays": task.get("recurIntervalDays"),
+        "recurWeekdays": task.get("recurWeekdays"),
+    }
+
+
 def require_timezone(tz_name: str) -> str:
     try:
         ZoneInfo(tz_name)

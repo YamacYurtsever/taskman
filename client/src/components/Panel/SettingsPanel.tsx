@@ -1,6 +1,7 @@
 import { AppearanceButton } from '../Topbar/AppearanceButton';
 import { InfoButton } from '../Topbar/InfoButton';
 import { McpButton } from '../Topbar/McpButton';
+import { ExportButton } from '../Topbar/ExportButton';
 import { SoundToggle } from '../Topbar/SoundToggle';
 import themeStyles from '../Topbar/ThemeToggle.module.css';
 import { SignOutIcon } from '../icons';
@@ -35,6 +36,7 @@ const SettingsPanelHeader = ({
         <McpButton active={view === 'agents'} onClick={() => select('agents')} />
         <AppearanceButton active={view === 'appearance'} onClick={() => select('appearance')} />
         <SoundToggle />
+        <ExportButton />
         <button
           className={themeStyles.themeToggle}
           title="Sign out"

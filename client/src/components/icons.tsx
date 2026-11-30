@@ -242,6 +242,13 @@ const CalendarIcon = (props: IconProps) => (
   </Icon>
 );
 
+const DownloadIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M8 2v8M4.5 6.5L8 10l3.5-3.5" />
+    <path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11" />
+  </Icon>
+);
+
 const SignOutIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M6 3H4a1 1 0 00-1 1v8a1 1 0 001 1h2" />
@@ -283,6 +290,7 @@ export {
   SoundOnIcon,
   SoundOffIcon,
   RepeatIcon,
+  DownloadIcon,
   SignOutIcon,
   GoogleLogoIcon,
   CalendarIcon,

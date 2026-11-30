@@ -44,7 +44,7 @@
   outline-offset: calc(var(--outline-w) * -1);
 }
 
-/* Too narrow for one line (five buttons plus the borders): wrap into rows of up to three,
+/* Too narrow for one line (six buttons plus the borders): wrap into rows of up to three,
    and let each row's buttons grow to share its full width, so a short last row has no
    empty cell. (Revisit the 226px and the 30% basis if the button count changes; at the
    minimum panel width the capsule still fits on one line.) */
