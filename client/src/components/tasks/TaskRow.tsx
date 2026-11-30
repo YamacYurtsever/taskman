@@ -32,6 +32,8 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
   const [due, setDue] = useState(task.due || '');
   const [recur, setRecur] = useState(String(task.recurIntervalDays ?? ''));
   const [weekdays, setWeekdays] = useState<number[]>(task.recurWeekdays ?? []);
+  // Which kind of repeat the edit row is showing; a recurring task can be switched between them.
+  const [recurMode, setRecurMode] = useState<'interval' | 'weekdays'>(task.recurWeekdays ? 'weekdays' : 'interval');
   const [newList, setNewList] = useState(listName);
   const [toggling, setToggling] = useState(false);
 
@@ -67,17 +69,16 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
     const newName = name.trim();
     if (!newName) return;
 
-    // A weekday task keeps repeating by weekday and needs at least one day left.
-    if (task.recurWeekdays && weekdays.length === 0) return;
-
+    // The repeat is replaced as a whole, in whichever mode the row is showing; an empty one (no
+    // days picked, or no number) means the task stops repeating.
     const recurTrimmed = recur.trim();
     await act(API.edit, {
       taskId: task.id,
       newName,
       due: due || null,
-      ...(task.recurWeekdays
-        ? { recurWeekdays: weekdays }
-        : { recurIntervalDays: recurTrimmed ? Number(recurTrimmed) : null }),
+      ...(recurMode === 'weekdays'
+        ? { recurWeekdays: weekdays.length > 0 ? weekdays : null, recurIntervalDays: null }
+        : { recurIntervalDays: recurTrimmed ? Number(recurTrimmed) : null, recurWeekdays: null }),
     });
     setMode('view');
   };
@@ -111,24 +112,34 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
             onChange={e => setDue(e.target.value)}
             onClick={openDatePicker}
           />
-          {task.recurWeekdays && (
-            <div className={styles.taskEditRecurGroup} title="Repeat weekly on these days">
-              <CalendarIcon className={styles.taskEditRecurIcon} />
-              <WeekdayPicker value={weekdays} onChange={setWeekdays} compact />
+          {isRecurring(task) && (
+            <div
+              className={styles.taskEditRecurGroup}
+              title={recurMode === 'weekdays' ? 'Repeat weekly on these days (none: stop repeating)' : 'Repeat every N days (empty: stop repeating)'}
+            >
+              {/* The ↻ / calendar button switches between the two kinds of repeat, like the add row. */}
+              <button
+                type="button"
+                className={cx('action-btn', styles.taskEditRecurToggle)}
+                title={recurMode === 'weekdays' ? 'Switch to every N days' : 'Switch to days of the week'}
+                onClick={() => setRecurMode(m => (m === 'weekdays' ? 'interval' : 'weekdays'))}
+              >
+                {recurMode === 'weekdays' ? <CalendarIcon /> : '↻'}
+              </button>
+              {recurMode === 'weekdays' ? (
+                <WeekdayPicker value={weekdays} onChange={setWeekdays} compact />
+              ) : (
+                <input
+                  className={styles.taskEditRecur}
+                  type="number"
+                  min={1}
+                  placeholder="—"
+                  aria-label="Days between repeats"
+                  value={recur}
+                  onChange={e => setRecur(e.target.value)}
+                />
+              )}
             </div>
-          )}
-          {task.recurIntervalDays && (
-            <label className={styles.taskEditRecurGroup} title="Repeat every N days">
-              <span className={styles.taskEditRecurLabel}>↻</span>
-              <input
-                className={styles.taskEditRecur}
-                type="number"
-                min={1}
-                placeholder="—"
-                value={recur}
-                onChange={e => setRecur(e.target.value)}
-              />
-            </label>
           )}
         </div>
         <SaveAction onClick={saveEdit} />

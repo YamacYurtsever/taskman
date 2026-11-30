@@ -36,6 +36,7 @@ Press the stack icon beside "Add task" for more options.
 - Batch: enter a name, start date, days between (↻) and count (×). "LEC 01" becomes LEC 01, LEC 02, LEC 03 and so on.
 - Days of the week: press ↻ to turn it into a calendar and pick days (Monday first) instead of a gap. A batch then lands on the next chosen days.
 - Recurring: press × to turn it into ∞ and repeat a task every ↻ days. Press ∞ to go back to a count. With days of the week it repeats every week on those days. Completing it creates the next one. Skipping does the same without logging it.
+- Changing a repeat: edit the task and press ↻ (or the calendar) to switch between every N days and days of the week. Clear the number, or untick every day, to stop it repeating.
 
 ## Descriptions
 Click a task to open its description, then click the text to edit. Changes save automatically.

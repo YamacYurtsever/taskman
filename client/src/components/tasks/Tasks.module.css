@@ -409,18 +409,17 @@
   flex-shrink: 0;
 }
 
-.taskEditRecurIcon {
-  width: var(--icon-w);
-  height: var(--icon-w);
-  color: var(--text-2);
+.taskEditRecurToggle {
+  width: var(--timeline-action-w);
+  height: var(--timeline-action-w);
   flex-shrink: 0;
+  font-size: var(--fs);
+  line-height: 1;
 }
 
-.taskEditRecurLabel {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  flex-shrink: 0;
+.taskEditRecurToggle svg {
+  width: var(--icon-w);
+  height: var(--icon-w);
 }
 
 .taskEditRecur {
@@ -858,11 +857,17 @@
   transition: color var(--animation-d-sm), background var(--animation-d-sm);
 }
 
+/* The edit row's picker fills the row like the date field when the fields are stacked (task
+   cards, phones); side by side with the name (a list's page) it is just seven small cells. */
 .weekdaysCompact {
+  flex: 1;
+}
+
+.focusedView .weekdaysCompact {
   flex: none;
 }
 
-.weekdaysCompact .weekday {
+.focusedView .weekdaysCompact .weekday {
   flex: none;
   width: 22px;
 }
@@ -872,10 +877,12 @@
   background: var(--primary-bg);
 }
 
+/* Switched on: the task row's due color when there is one (the edit row sets --due-color), the
+   accent otherwise (the add row, an undated task). */
 .weekdayOn,
 .weekdayOn:hover {
-  color: var(--accent);
-  background: var(--accent-bg);
+  color: var(--due-color, var(--accent));
+  background: var(--due-bg, var(--accent-bg));
 }
 
 .inlineAddNumber:focus-visible {
@@ -906,5 +913,20 @@
 
   .focusedView .taskEditDue {
     width: 100%;
+  }
+
+  /* Stacked again: the repeat control fills the row too. */
+  .focusedView .weekdaysCompact {
+    flex: 1;
+  }
+
+  .focusedView .weekdaysCompact .weekday {
+    flex: 1;
+    width: auto;
+  }
+
+  .focusedView .taskEditRecur {
+    flex: 1;
+    width: auto;
   }
 }
