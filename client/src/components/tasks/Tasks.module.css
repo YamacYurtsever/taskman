@@ -127,12 +127,24 @@
 
 .taskRow:hover {
   border-color: var(--text-3);
+  background-color: var(--primary-bg);
 }
 
-/* The task whose description is open in the side panel: a light wash of its due color. */
+.taskRow.selected:hover {
+  /* Already tinted: hover adds no second tile, only the darker border. */
+  background-color: var(--primary);
+}
+
 .taskRow.selected {
   --selected-wash: color-mix(in srgb, var(--due-color, var(--accent)) 6%, transparent);
   background-image: linear-gradient(var(--selected-wash), var(--selected-wash));
+}
+
+/* With no due date there is no due color, so a selected row gets the same kind of wash in
+   the secondary text color instead of the accent: a light grey over the row, not a darker
+   tile, so it reads as selected rather than hovered. */
+.taskRow.selected.undated {
+  --selected-wash: color-mix(in srgb, var(--text-2) 8%, transparent);
 }
 
 .taskRow.flagged {
@@ -225,8 +237,8 @@
 }
 
 .taskCheck:hover {
-  border-color: var(--due-color, var(--accent));
-  background: var(--due-bg, var(--accent-bg));
+  border-color: var(--text-3);
+  background: var(--tile-deep);
 }
 
 .taskRow.done .taskCheck {
@@ -282,11 +294,18 @@
   opacity: 1;
 }
 
-/* --due-color / --due-bg are set per row from its due state (not on done rows, which
-   fall back to the accent), so every button hovers in the same color as the due label. */
+/* --due-color / --due-bg are set per row from its due state, so every action icon hovers in
+   the same color, and on the same light tint, as the due label. An active task with no due
+   date has neither, so it gets the neutral tile (deeper than the row's own hover tint);
+   completed rows stay on the accent. */
 .taskRow :global(.action-btn):hover {
-  color: var(--due-color, var(--accent));
-  background: var(--due-bg, var(--accent-bg));
+  color: var(--due-color, var(--text-1));
+  background: var(--due-bg, var(--tile-deep));
+}
+
+.taskRow.done :global(.action-btn):hover {
+  color: var(--accent);
+  background: var(--accent-bg);
 }
 
 /* action-btn is global; scope opacity toggle here */

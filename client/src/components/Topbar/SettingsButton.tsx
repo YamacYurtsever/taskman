@@ -9,7 +9,7 @@ type SettingsButtonProps = {
 
 const SettingsButton = ({ open, onClick }: SettingsButtonProps) => (
   <button
-    className={cx(themeStyles.themeToggle, themeStyles.outlineHover, open && themeStyles.active)}
+    className={cx(themeStyles.themeToggle, open && themeStyles.active)}
     title="Settings"
     aria-pressed={open}
     onClick={onClick}

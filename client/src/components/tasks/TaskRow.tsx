@@ -154,7 +154,7 @@ export const TaskRow = ({ data, task, listName, act, openDetail }: TaskRowProps)
 
   return (
     <div
-      className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged, selected && styles.selected)}
+      className={cx(styles.taskRow, task.doneAt && styles.done, task.flagged && styles.flagged, selected && styles.selected, selected && !task.due && styles.undated)}
       style={rowStyle}
       onContextMenu={e => {
         e.preventDefault();

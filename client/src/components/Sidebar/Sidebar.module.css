@@ -137,6 +137,10 @@
   display: none;
 }
 
+.navItem :global(.action-btn):hover {
+  background: var(--tile-deep);
+}
+
 .navItem:hover .actions,
 .renameRow .actions,
 .moveRow .actions {
@@ -238,8 +242,12 @@
 .newListBtn:hover,
 .newItemSplit:hover,
 .newListInput:hover {
-  color: var(--text-2);
+  color: var(--text-1);
   border-color: var(--text-3);
+}
+
+.newListBtn:hover {
+  background: var(--primary-bg);
 }
 
 .newItemSplitBtn:hover {

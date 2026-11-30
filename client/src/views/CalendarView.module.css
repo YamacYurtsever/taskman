@@ -28,5 +28,6 @@
 
 .connectBtn:hover {
   color: var(--text-1);
+  background: var(--primary-bg);
   border-color: var(--text-3);
 }

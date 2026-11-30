@@ -17,21 +17,12 @@
 .themeToggle:hover {
   color: var(--text-1);
   background: var(--primary-bg);
-}
-
-/* Topbar variant (the gear): hovering darkens the border, like a task row, and leaves the
-   background alone. */
-.themeToggle.outlineHover:hover {
-  background: var(--primary);
+  /* The round topbar buttons have a border; the settings capsule's cells don't. */
   border-color: var(--text-3);
 }
 
 .themeToggle.active {
   color: var(--accent);
-  background: var(--accent-bg);
-}
-
-.themeToggle.outlineHover.active:hover {
   background: var(--accent-bg);
 }
 

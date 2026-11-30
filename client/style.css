@@ -68,6 +68,8 @@
   --icon-w-btn:        16px;
   --checkbox-w:        13px;
   --desc-line-height:  1.6;
+  /* Hover tile for a button that sits on a --primary-bg hover tile of its own. */
+  --tile-deep:         color-mix(in srgb, var(--primary-bg) 55%, var(--border));
   --animation-d-sm:    0.12s;
   --animation-d-md:    0.2s;
   --animation-d-lg:    0.32s;
@@ -179,14 +181,15 @@ body {
   flex: 1;
 }
 
-/* Button hover comes in three kinds, so the app reads as one system:
-   1. Tile (borderless icon and text buttons): darker text, a darker background, and for
-      icons a little growth. This is `.action-btn`, the panel header buttons, the add-task
-      buttons, the pin and the like. A toggled-on button keeps its accent color.
-   2. Outline (buttons and pills that have a border): the border darkens, the background
-      stays. Task rows, the next-event pill, the round topbar buttons, nav pills, "+ New".
-   3. Accent tint (an action tied to a due state, or switched on): accent (or the row's due
-      color) text on a light tint. Row action icons, the task checkbox, active toggles. */
+/* Button hover is one style, so the app reads as one system: the text darkens, the
+   background takes a darker neutral tile (--primary-bg), a border (if the control has one)
+   darkens to --text-3, and icon-only buttons grow a little (--icon-scale-hover). Accent
+   color is not a hover style: it marks a switched-on or selected control, and a control
+   that already has a colored background (selected, switched on) gets no tile on hover, only
+   the darker border. The exceptions are a task row's action icons, which take the row's
+   due color on a light tint of it, and the filter pills (text only, since a tile would
+   hide their sliding indicator). Inside a tinted hover row (task rows, sidebar rows) a
+   button's tile is the deeper --tile-deep so it stays visible. */
 .action-btn {
   width: var(--btn-w);
   height: var(--btn-w);
