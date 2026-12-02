@@ -70,6 +70,12 @@ const ChevronRightIcon = (props: IconProps) => (
   </Icon>
 );
 
+const ChevronDownIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4 6l4 4 4-4" />
+  </Icon>
+);
+
 const PlusIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M8 3v10M3 8h10" />
@@ -257,6 +263,12 @@ const SignOutIcon = (props: IconProps) => (
   </Icon>
 );
 
+const AnalyticsIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M3 13.5V8M8 13.5V3M13 13.5V6" />
+  </Icon>
+);
+
 type GoogleLogoProps = { size?: number };
 
 const GoogleLogoIcon = ({ size = 18 }: GoogleLogoProps) => (
@@ -302,4 +314,6 @@ export {
   SunIcon,
   UndoIcon,
   SpinnerIcon,
+  AnalyticsIcon,
+  ChevronDownIcon,
 };

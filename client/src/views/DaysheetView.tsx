@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AnalyticsIcon,
   CheckIcon,
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   DeleteIcon,
@@ -9,7 +11,7 @@ import {
 } from '../components/icons';
 import { API, api } from '../lib/api';
 import type { DaysheetEntry, DaysheetResponse, PinnedSection, StateResponse } from '../lib/types';
-import { MAX_LOG_TEXT_LENGTH, MSG, localDateStr, sortByName, todayStr } from '../lib/utils';
+import { cx, MAX_LOG_TEXT_LENGTH, MSG, localDateStr, sortByName, todayStr } from '../lib/utils';
 import styles from './DaysheetView.module.css';
 
 type Action = (path: string, body: unknown) => Promise<boolean>;
@@ -18,6 +20,8 @@ type DaysheetViewProps = {
   data: StateResponse | null;
   act: Action;
   refresh: () => Promise<void>;
+  onToggleAnalytics: () => void;
+  analyticsActive: boolean;
 };
 
 type TimelineProps = {
@@ -40,7 +44,7 @@ type LogFormProps = {
   act: Action;
 };
 
-const DaysheetView = ({ data, act, refresh }: DaysheetViewProps) => {
+const DaysheetView = ({ data, act, refresh, onToggleAnalytics, analyticsActive }: DaysheetViewProps) => {
   const [date, setDate] = useState(data?.today ?? todayStr());
   const [daysheet, setDaysheet] = useState<DaysheetResponse | null>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -103,27 +107,37 @@ const DaysheetView = ({ data, act, refresh }: DaysheetViewProps) => {
       <div className={styles.daysheetHeader}>
         <h1 className={styles.daysheetTitle}>{MSG.daysheet}</h1>
 
-        <div className={styles.dateNav}>
-          <button className={styles.dateNavBtn} onClick={() => shiftDay(-1)}>
-            <ChevronLeftIcon />
-          </button>
+        <div className={styles.headerRight}>
+          <div className={styles.dateNav}>
+            <button className={styles.dateNavBtn} onClick={() => shiftDay(-1)}>
+              <ChevronLeftIcon />
+            </button>
 
-          <button className={styles.dateNavLabel} onClick={openDatePicker}>
-            {dateLabel(date)}
-          </button>
+            <button className={styles.dateNavLabel} onClick={openDatePicker}>
+              {dateLabel(date)}
+            </button>
 
-          <input
-            ref={dateInputRef}
-            className={styles.dateNavPicker}
-            type="date"
-            value={date}
-            onChange={e => setDate(e.target.value)}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
+            <input
+              ref={dateInputRef}
+              className={styles.dateNavPicker}
+              type="date"
+              value={date}
+              onChange={e => setDate(e.target.value)}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
 
-          <button className={styles.dateNavBtn} onClick={() => shiftDay(1)}>
-            <ChevronRightIcon />
+            <button className={styles.dateNavBtn} onClick={() => shiftDay(1)}>
+              <ChevronRightIcon />
+            </button>
+          </div>
+
+          <button
+            className={cx(styles.analyticsBtn, analyticsActive && styles.analyticsBtnActive)}
+            title="Analytics"
+            onClick={onToggleAnalytics}
+          >
+            <AnalyticsIcon />
           </button>
         </div>
       </div>
@@ -252,13 +266,18 @@ const LogForm = ({ date, lists, act }: LogFormProps) => {
 
   return (
     <div className={styles.logForm}>
-      <select value={listName} onChange={e => setListName(e.target.value)}>
-        {sorted.map(list => (
-          <option key={list.id} value={list.name}>
-            {list.name}
-          </option>
-        ))}
-      </select>
+      <div className={styles.logFormSelect}>
+        <div className={styles.logFormSelectInner}>
+          <select value={listName} onChange={e => setListName(e.target.value)}>
+            {sorted.map(list => (
+              <option key={list.id} value={list.name}>
+                {list.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDownIcon className={styles.logFormSelectArrow} strokeWidth={1.3} />
+        </div>
+      </div>
 
       <input
         type="text"

@@ -11,6 +11,7 @@ import {
 } from 'react-router-dom';
 
 import styles from './App.module.css';
+import { AnalyticsPanelBody, AnalyticsPanelHeader } from './components/Panel/AnalyticsPanel';
 import { DayCalendarPanelBody, DayCalendarPanelHeader } from './components/Panel/DayCalendarPanel';
 import { Panel } from './components/Panel/Panel';
 import type { PanelSize } from './components/Panel/Panel';
@@ -56,14 +57,15 @@ const loadStoredPanelSize = (): PanelSize => {
 type PanelEntry =
   | { type: 'task'; taskId: string }
   | { type: 'settings'; view: SettingsView | null }
-  | { type: 'day-calendar'; date: string };
+  | { type: 'day-calendar'; date: string }
+  | { type: 'analytics' };
 
 const entriesEqual = (a: PanelEntry, b: PanelEntry) => {
   if (a.type !== b.type) return false;
   if (a.type === 'task' && b.type === 'task') return a.taskId === b.taskId;
   if (a.type === 'settings' && b.type === 'settings') return a.view === b.view;
   if (a.type === 'day-calendar' && b.type === 'day-calendar') return a.date === b.date;
-  return false;
+  return true;
 };
 
 type RouteProps = {
@@ -182,9 +184,10 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     : null;
   const showingSettingsNow = sidePanel?.type === 'settings';
   const showingDayCalendarNow = sidePanel?.type === 'day-calendar';
+  const showingAnalyticsNow = sidePanel?.type === 'analytics';
   // Whether the panel should be open right now — driven straight off sidePanel,
   // used only to decide the animation direction (see the effect below).
-  const targetOpen = showingSettingsNow || showingDayCalendarNow || !!(currentTask && currentTaskList);
+  const targetOpen = showingSettingsNow || showingDayCalendarNow || showingAnalyticsNow || !!(currentTask && currentTaskList);
 
   // History is cleared whenever the panel closes — including when the shown task vanishes
   // (deleted, or replaced by its next occurrence) — so every opening starts fresh.
@@ -235,6 +238,7 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
   const displayedSettingsView = lastSidePanel?.type === 'settings' ? lastSidePanel.view : null;
   const displayedDayCalendarDate = lastSidePanel?.type === 'day-calendar' ? lastSidePanel.date : null;
   const showingDayCalendar = !!displayedDayCalendarDate;
+  const showingAnalytics = lastSidePanel?.type === 'analytics';
 
   const pushPanel = useCallback(
     (entry: PanelEntry) => {
@@ -262,6 +266,18 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     [pushPanel],
   );
   const openDayCalendar = useCallback((date: string) => pushPanel({ type: 'day-calendar', date }), [pushPanel]);
+  // Clicking the analytics button closes the panel when it's already showing, like the gear does for settings.
+  const toggleAnalytics = useCallback(
+    () => {
+      setForwardStack([]);
+      setPanelStack(stack =>
+        stack[stack.length - 1]?.type === 'analytics'
+          ? []
+          : pushEntry(stack, { type: 'analytics' }, entriesEqual),
+      );
+    },
+    [],
+  );
   const closeDetail = useCallback(() => setPanelStack([]), []);
 
   // An entry is only worth going back to while what it shows still exists.
@@ -370,7 +386,18 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                   path="/calendar"
                   element={<CalendarView calendarUrl={calendarUrl} onConnect={reconnectCalendar} />}
                 />
-                <Route path="/daysheet" element={<DaysheetView data={data} act={act} refresh={refresh} />} />
+                <Route
+                  path="/daysheet"
+                  element={
+                    <DaysheetView
+                      data={data}
+                      act={act}
+                      refresh={refresh}
+                      onToggleAnalytics={toggleAnalytics}
+                      analyticsActive={showingAnalyticsNow}
+                    />
+                  }
+                />
                 <Route
                   path="/tasks"
                   element={
@@ -418,17 +445,19 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                     )
                   : showingDayCalendar
                     ? <DayCalendarPanelHeader />
-                    : (displayedTask && displayedTaskList && (
-                        <TaskPanelHeader
-                          key={displayedTask.id}
-                          task={displayedTask}
-                          list={displayedTaskList}
-                          today={data!.today}
-                        />
-                      ))
+                    : showingAnalytics
+                      ? <AnalyticsPanelHeader />
+                      : (displayedTask && displayedTaskList && (
+                          <TaskPanelHeader
+                            key={displayedTask.id}
+                            task={displayedTask}
+                            list={displayedTaskList}
+                            today={data!.today}
+                          />
+                        ))
               }
               headerActions={
-                !showingSettings && !showingDayCalendar && displayedTask
+                !showingSettings && !showingDayCalendar && !showingAnalytics && displayedTask
                   ? <TaskPanelActions key={displayedTask.id} task={displayedTask} aiEnabled={aiEnabled} act={act} />
                   : <TaskPanelActionsIdle />
               }
@@ -447,7 +476,9 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
                   )
                 : showingDayCalendar
                   ? <DayCalendarPanelBody calendarUrl={calendarUrl} date={displayedDayCalendarDate!} />
-                  : (displayedTask && <TaskPanelBody task={displayedTask} act={act} />)}
+                  : showingAnalytics
+                    ? <AnalyticsPanelBody />
+                    : (displayedTask && <TaskPanelBody task={displayedTask} act={act} />)}
             </Panel>
           )}
         </main>

@@ -9,13 +9,54 @@
 
 .daysheetHeader {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
+  gap: var(--sp);
 }
 
 .daysheetTitle {
+  align-self: center;
   font-size: var(--fs-title);
   font-weight: 700;
+}
+
+.headerRight {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp);
+}
+
+.analyticsBtn {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--primary);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--r);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color var(--animation-d-sm), background var(--animation-d-sm), border-color var(--animation-d-sm);
+}
+
+.analyticsBtn:hover {
+  color: var(--text-1);
+  border-color: var(--text-3);
+}
+
+.analyticsBtnActive {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.analyticsBtnActive:hover {
+  color: var(--accent);
+}
+
+.analyticsBtn svg {
+  width: var(--icon-w);
+  height: var(--icon-w);
 }
 
 .dateNav {
@@ -175,14 +216,8 @@
   background: var(--primary);
   border: var(--border-w) solid var(--border);
   border-radius: var(--r);
-  transition: border-color var(--animation-d-sm);
 }
 
-.logForm:focus-within {
-  border-color: var(--accent);
-}
-
-.logForm select,
 .logForm input[type="text"] {
   background: transparent;
   border: 0;
@@ -191,18 +226,63 @@
   color: var(--text-1);
   font: inherit;
   font-size: var(--fs);
-}
-
-.logForm select {
-  max-width: var(--date-input-w);
-  flex-shrink: 0;
-  padding-right: var(--sp);
-  color: var(--text-2);
-}
-
-.logForm input[type="text"] {
   flex: 1;
   padding-right: var(--sp);
+}
+
+.logFormSelect {
+  display: flex;
+  align-items: center;
+  max-width: var(--date-input-w);
+  flex-shrink: 0;
+  border-right: var(--border-w) solid var(--border);
+  cursor: pointer;
+}
+
+.logFormSelectInner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-right: var(--sp);
+  border-radius: var(--r-sm);
+  transition: background var(--animation-d-sm);
+}
+
+.logFormSelect:hover .logFormSelectInner {
+  background: var(--primary-bg);
+}
+
+.logFormSelect select {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs);
+  width: 100%;
+  padding-right: calc(var(--icon-w) + var(--sp-sm));
+  cursor: pointer;
+  transition: color var(--animation-d-sm);
+}
+
+.logFormSelect:hover select {
+  color: var(--text-1);
+}
+
+.logFormSelectArrow {
+  position: absolute;
+  right: var(--sp-xs);
+  width: var(--icon-w);
+  height: var(--icon-w);
+  color: var(--text-3);
+  pointer-events: none;
+  transition: color var(--animation-d-sm);
+}
+
+.logFormSelect:hover .logFormSelectArrow {
+  color: var(--text-2);
 }
 
 .logForm input[type="text"]::placeholder {
