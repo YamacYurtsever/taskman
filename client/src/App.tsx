@@ -247,7 +247,19 @@ const AuthenticatedApp = ({ onLogout }: AuthenticatedAppProps) => {
     },
     [],
   );
-  const openDetail = useCallback((task: Task) => pushPanel({ type: 'task', taskId: task.id }), [pushPanel]);
+  // Clicking the already-open task closes the panel, like the gear and the analytics button.
+  const openDetail = useCallback(
+    (task: Task) => {
+      setForwardStack([]);
+      setPanelStack(stack => {
+        const top = stack[stack.length - 1];
+        return top?.type === 'task' && top.taskId === task.id
+          ? []
+          : pushEntry(stack, { type: 'task', taskId: task.id }, entriesEqual);
+      });
+    },
+    [],
+  );
   // The gear closes settings when it's already showing; otherwise it opens it (a new step).
   const toggleSettings = useCallback(
     () => {
