@@ -204,6 +204,10 @@
   cursor: pointer;
 }
 
+.moveSelect:focus-visible {
+  outline: none;
+}
+
 /* Creating a list or group: no underline on the name field (the row's dashed outline is
    enough). */
 .newListInput input {

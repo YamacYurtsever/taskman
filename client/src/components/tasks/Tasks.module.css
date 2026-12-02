@@ -445,12 +445,16 @@
   min-width: 0;
   background: transparent;
   border: none;
-  border-bottom: var(--border-w-strong) solid var(--accent);
+  border-bottom: var(--border-w-strong) solid var(--border);
   color: var(--text-1);
   font: inherit;
   font-size: var(--fs);
   outline: none;
   cursor: pointer;
+}
+
+.taskMoveSelect:focus-visible {
+  outline: none;
 }
 
 /* ── Focused view ── */
